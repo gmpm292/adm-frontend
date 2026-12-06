@@ -9,6 +9,7 @@ export const GET_INVENTORIES = gql`
         currentStock
         minStock
         location
+        isSaleInventory
         deletedAt
         updatedAt
         product {
@@ -43,6 +44,7 @@ export const GET_INVENTORY_BY_ID = gql`
       currentStock
       minStock
       location
+      isSaleInventory
       createdAt
       updatedAt
       product {
@@ -97,6 +99,7 @@ export const UPDATE_INVENTORY = gql`
       id
       minStock
       location
+      isSaleInventory
     }
   }
 `;
@@ -112,6 +115,30 @@ export const DELETE_INVENTORIES = gql`
 export const RESTORE_INVENTORIES = gql`
   mutation RestoreInventories($ids: [Int!]!) {
     restoreInventories(ids: $ids)
+  }
+`;
+
+/**
+ * Sale inventory of a product in an office, if any. A product has at most one
+ * per office: sales take stock only from it.
+ */
+export const GET_SALE_INVENTORY = gql`
+  query SaleInventory($productId: String!, $officeId: String!) {
+    inventories(
+      options: {
+        take: 1
+        filters: [
+          { property: "product.id", operator: EQUAL, value: $productId }
+          { property: "office.id", operator: EQUAL, value: $officeId }
+          { property: "isSaleInventory", operator: EQUAL, value: "true" }
+        ]
+      }
+    ) {
+      data {
+        id
+        location
+      }
+    }
   }
 `;
 

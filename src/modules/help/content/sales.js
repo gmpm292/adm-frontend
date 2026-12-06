@@ -8,7 +8,7 @@ export const salesGuides = [
     routes: ["/sales/integrated-sale"],
     before: [
       "Tu usuario tiene que tener una oficina (la tienda donde vendes) y estar vinculado a un trabajador en Nómina › Trabajadores.",
-      "Los productos deben tener precio en alguna moneda activa y existencias en un inventario de esa oficina.",
+      "Los productos deben tener precio en alguna moneda activa y existencias en su «Inventario de venta» de esa oficina. Los que no lo tienen, o lo tienen a cero, no aparecen.",
     ],
     steps: [
       {

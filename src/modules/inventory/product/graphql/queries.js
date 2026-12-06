@@ -26,6 +26,7 @@ export const GET_PRODUCTS = gql`
           id
           currentStock
           minStock
+          isSaleInventory
         }
       }
     }

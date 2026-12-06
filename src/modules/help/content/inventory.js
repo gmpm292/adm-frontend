@@ -101,10 +101,14 @@ export const inventoryGuides = [
       {
         text: "Si ya tienes la mercancía, escribe las «Existencias iniciales»: entran como un movimiento de entrada. Pulsa «Abrir inventario».",
       },
+      {
+        text: "Marca «Inventario de venta» si las ventas de esa oficina deben sacar las existencias de aquí.",
+      },
     ],
     notes: [
       "Hay un solo inventario por producto, oficina y ubicación.",
-      "Las existencias no se editan a mano: «Editar ubicación y mínimo» solo cambia esos dos datos. Para corregir cantidades se registra un movimiento.",
+      "Las ventas solo sacan existencias del «Inventario de venta». Cada producto tiene como mucho uno por oficina: para cambiarlo, desmarca primero el actual. Sin inventario de venta, el producto no se puede vender en esa oficina.",
+      "Las existencias no se editan a mano: «Editar» cambia la ubicación, el mínimo y si es el inventario de venta. Para corregir cantidades se registra un movimiento.",
       "Un inventario solo se elimina con existencias a cero; su historial se conserva.",
     ],
     related: ["movimientos"],

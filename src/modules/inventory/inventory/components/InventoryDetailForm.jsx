@@ -60,6 +60,13 @@ export function InventoryDetailForm({ inventoryId, onHide }) {
           <span className="flex align-items-center gap-2">
             {product?.name}
             <Tag severity={status.severity} value={status.label} />
+            {inventory.isSaleInventory && (
+              <Tag
+                severity="info"
+                icon="pi pi-shopping-cart"
+                value="De venta"
+              />
+            )}
           </span>
         ) : (
           "Inventario"
@@ -100,6 +107,17 @@ export function InventoryDetailForm({ inventoryId, onHide }) {
               }
             >
               {formatQuantity(inventory.currentStock, unit)}
+            </InfoRow>
+            <InfoRow
+              icon="pi pi-shopping-cart"
+              label="Inventario de venta"
+              detail={
+                inventory.isSaleInventory
+                  ? "Las ventas sacan las existencias de aquí"
+                  : "Las ventas no sacan existencias de aquí"
+              }
+            >
+              {inventory.isSaleInventory ? "Sí" : "No"}
             </InfoRow>
             <InfoRow
               icon="pi pi-wallet"

@@ -41,8 +41,10 @@ export function ProductCatalog({
 
   const visible = useMemo(() => {
     const term = normalize(search.trim());
+    // Products without a sale inventory or out of stock are not offered.
     return products.filter(
       (product) =>
+        product.stock > 0 &&
         (categoryId === ALL_CATEGORIES || product.categoryId === categoryId) &&
         (!term || normalize(product.name).includes(term)),
     );
