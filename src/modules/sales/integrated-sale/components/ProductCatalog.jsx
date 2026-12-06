@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { IconField } from "primereact/iconfield";
 import { InputIcon } from "primereact/inputicon";
 import { InputText } from "primereact/inputtext";
@@ -61,6 +61,17 @@ export function ProductCatalog({
     }
   };
 
+  // Leaving the search box for somewhere else on the page clears it on
+  // return. Switching browser tab or window does not count as leaving.
+  const leftSearch = useRef(false);
+  const handleSearchBlur = () => {
+    leftSearch.current = document.hasFocus();
+  };
+  const handleSearchFocus = () => {
+    if (leftSearch.current) setSearch("");
+    leftSearch.current = false;
+  };
+
   return (
     <section>
       <div className="pos-catalog__filters">
@@ -70,6 +81,8 @@ export function ProductCatalog({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={handleSearchKeyDown}
+            onBlur={handleSearchBlur}
+            onFocus={handleSearchFocus}
             placeholder="Buscar producto"
             aria-label="Buscar producto"
             autoFocus
