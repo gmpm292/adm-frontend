@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@apollo/client";
 import { Button } from "primereact/button";
+import { Checkbox } from "primereact/checkbox";
 import { Dialog } from "primereact/dialog";
 import { Dropdown } from "primereact/dropdown";
 import { InputNumber } from "primereact/inputnumber";
@@ -11,6 +12,7 @@ import { getErrorMessage } from "../../../../utils/errors";
 import {
   CREATE_INVENTORY,
   GET_PRODUCT_OPTIONS,
+  GET_SALE_INVENTORY,
   UPDATE_INVENTORY,
 } from "../graphql/queries";
 import { GET_OFFICE_OPTIONS } from "../../../company/shared/queries";
@@ -20,6 +22,7 @@ import { formatQuantity } from "../../format";
  * Abre el inventario de un producto en una oficina o, con `inventory`, edita
  * su ubicación y su mínimo. Las existencias no se editan: cambian con
  * movimientos de entrada y salida.
+ * It also marks the sale inventory: at most one per product and office.
  */
 export function InventoryForm({ inventory, onHide, onSaved }) {
   const isEdit = !!inventory;
@@ -29,6 +32,7 @@ export function InventoryForm({ inventory, onHide, onSaved }) {
     location: inventory?.location ?? "",
     currentStock: 0,
     minStock: inventory?.minStock ?? null,
+    isSaleInventory: inventory?.isSaleInventory ?? false,
   });
   const [submitted, setSubmitted] = useState(false);
 
@@ -61,9 +65,32 @@ export function InventoryForm({ inventory, onHide, onSaved }) {
         : null;
   const office = offices.find((o) => o.id === officeId);
 
+  // When marking it as the sale inventory, look up the current one of the
+  // same product and office: there can be only one.
+  const saleProductId = isEdit ? inventory.product?.id : form.productId;
+  const saleOfficeId = isEdit ? inventory.office?.id : officeId;
+  const { data: saleData, loading: loadingSale } = useQuery(
+    GET_SALE_INVENTORY,
+    {
+      variables: {
+        productId: String(saleProductId),
+        officeId: String(saleOfficeId),
+      },
+      skip: !form.isSaleInventory || !saleProductId || !saleOfficeId,
+      fetchPolicy: "network-only",
+    },
+  );
+  const otherSaleInventory = (saleData?.inventories?.data ?? []).find(
+    (other) => other.id !== inventory?.id,
+  );
+
   const errors = {
     productId: isEdit || form.productId ? null : "Elige el producto",
     officeId: isEdit || officeId ? null : "Elige la oficina",
+    isSaleInventory:
+      form.isSaleInventory && otherSaleInventory
+        ? `Este producto ya tiene un inventario de venta en esta oficina${otherSaleInventory.location ? ` («${otherSaleInventory.location}»)` : ""}: desmárcalo antes de marcar este`
+        : null,
   };
   const hasErrors = Object.values(errors).some(Boolean);
   const shown = (field) => (submitted ? errors[field] : null);
@@ -74,7 +101,7 @@ export function InventoryForm({ inventory, onHide, onSaved }) {
   const handleSubmit = async (event) => {
     event.preventDefault();
     setSubmitted(true);
-    if (hasErrors) return;
+    if (hasErrors || loadingSale) return;
 
     try {
       if (isEdit) {
@@ -84,6 +111,7 @@ export function InventoryForm({ inventory, onHide, onSaved }) {
               id: inventory.id,
               location: form.location.trim() || null,
               minStock: form.minStock ?? null,
+              isSaleInventory: form.isSaleInventory,
             },
           },
         });
@@ -98,6 +126,7 @@ export function InventoryForm({ inventory, onHide, onSaved }) {
               location: form.location.trim() || undefined,
               currentStock: form.currentStock ?? 0,
               minStock: form.minStock ?? undefined,
+              isSaleInventory: form.isSaleInventory,
             },
           },
         });
@@ -245,6 +274,22 @@ export function InventoryForm({ inventory, onHide, onSaved }) {
               />
             </FormField>
           </div>
+          <div className="col-12">
+            <FormField
+              hint="Las ventas solo sacan existencias de este inventario. Cada producto puede tener uno por oficina."
+              error={errors.isSaleInventory}
+            >
+              <div className="flex align-items-center gap-2">
+                <Checkbox
+                  inputId="inventory-sale"
+                  checked={form.isSaleInventory}
+                  onChange={(e) => set("isSaleInventory", !!e.checked)}
+                  invalid={!!errors.isSaleInventory}
+                />
+                <label htmlFor="inventory-sale">Inventario de venta</label>
+              </div>
+            </FormField>
+          </div>
         </div>
         {isEdit && (
           <p className="text-sm text-color-secondary mt-0">
@@ -265,6 +310,7 @@ export function InventoryForm({ inventory, onHide, onSaved }) {
             type="submit"
             label={isEdit ? "Guardar cambios" : "Abrir inventario"}
             loading={saving}
+            disabled={!!errors.isSaleInventory}
           />
         </div>
       </form>

@@ -23,7 +23,13 @@ export const SaleDetailCreateForm = ({ saleId, visible, onHide, onSuccess }) => 
   const [createSaleDetail] = useMutation(CREATE_SALE_DETAIL);
   const [getProducts] = useLazyQuery(GET_PRODUCTS, {
     onCompleted: (data) => {
-      setProducts(data?.products?.data?.map(p => ({
+      // Only products with stock in a sale inventory can be sold.
+      const sellable = (data?.products?.data ?? []).filter((p) =>
+        (p.inventories ?? []).some(
+          (inventory) => inventory.isSaleInventory && inventory.currentStock > 0,
+        ),
+      );
+      setProducts(sellable.map(p => ({
         label: `${p.code} - ${p.name}`,
         value: p.id
       })) || []);
@@ -122,6 +128,7 @@ export const SaleDetailCreateForm = ({ saleId, visible, onHide, onSuccess }) => 
                 }))}
                 optionLabel="label"
                 placeholder="Seleccione producto"
+                emptyMessage="No hay productos con existencias en un inventario de venta"
                 filter
                 required
               />

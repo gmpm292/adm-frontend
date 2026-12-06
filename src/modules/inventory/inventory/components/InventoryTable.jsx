@@ -52,6 +52,17 @@ const columns = [
     body: (row) => row.office?.name ?? EMPTY,
   },
   {
+    field: "isSaleInventory",
+    header: "Venta",
+    sortable: true,
+    body: (row) =>
+      row.isSaleInventory ? (
+        <Tag value="De venta" severity="success" icon="pi pi-shopping-cart" />
+      ) : (
+        EMPTY
+      ),
+  },
+  {
     field: "currentStock",
     header: "Existencias",
     sortable: true,
@@ -270,7 +281,7 @@ export function InventoryTable() {
             icon="pi pi-pencil"
             text
             rounded
-            tooltip="Editar ubicación y mínimo"
+            tooltip="Editar ubicación, mínimo e inventario de venta"
             tooltipOptions={{ position: "top" }}
             aria-label="Editar inventario"
             onClick={() => setForm({ inventory: row })}
