@@ -74,6 +74,15 @@ export const menuConfig = [
         requiredRoles:
           routePermissions["/sales/deliveries"]?.requiredRoles || [],
       },
+      {
+        label: "Tarjetas para transferencias",
+        icon: "pi pi-credit-card",
+        path: "/sales/transfer-cards",
+        permissions:
+          routePermissions["/sales/transfer-cards"]?.permissions || [],
+        requiredRoles:
+          routePermissions["/sales/transfer-cards"]?.requiredRoles || [],
+      },
     ],
   },
   {

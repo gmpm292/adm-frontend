@@ -9,6 +9,18 @@ export const SALE_DETAIL_STATUS = {
   REFUNDED: { label: "Devuelto", severity: "info" },
 };
 
+/** Card number in groups of four: "9204 0699 9123 4567" */
+export const formatCardNumber = (number) =>
+  (number ?? "").replace(/(\d{4})(?=\d)/g, "$1 ");
+
+/** "BANDEC · Ana Pérez · 9204 0699 9123 4567" */
+export const transferCardLabel = (card) =>
+  card
+    ? [card.bank, card.holder, formatCardNumber(card.number)]
+        .filter(Boolean)
+        .join(" · ")
+    : "";
+
 /** Ventas ya cobradas: se pueden devolver, no cancelar ni eliminar */
 export const isPaid = (sale) =>
   sale.saleStatus === "CONFIRMED" || sale.saleStatus === "PARTIALLY_REFUNDED";

@@ -10,11 +10,13 @@ import { Toast } from "primereact/toast";
 import GenericDataTable from "../../../../components/BaseTable/index";
 import { getErrorMessage } from "../../../../utils/errors";
 import {
+  PAYMENT_METHOD_LABELS,
   SALE_STATUS,
   formatDateTime,
   formatMoney,
   isPaid,
   saleLabel,
+  transferCardLabel,
   workerName,
 } from "../../format";
 import {
@@ -122,6 +124,37 @@ const totalColumn = {
       : EMPTY,
 };
 
+// One line per payment; a transfer also shows the card it went to.
+const paymentsColumn = {
+  field: "payments",
+  header: "Pagos",
+  body: (row) =>
+    row.payments?.length ? (
+      <span className="flex flex-column gap-1">
+        {row.payments.map((payment, index) => {
+          const card = payment.paymentDetails?.transferCard;
+          return (
+            <span key={index} className="flex flex-column">
+              <span className="white-space-nowrap">
+                {PAYMENT_METHOD_LABELS[payment.paymentMethod] ??
+                  payment.paymentMethod}{" "}
+                · {formatMoney(payment.amount, payment.currency)}
+              </span>
+              {card && (
+                <small className="text-color-secondary">
+                  {transferCardLabel(card)}
+                  {card.isFiscalAccount ? " (fiscal)" : ""}
+                </small>
+              )}
+            </span>
+          );
+        })}
+      </span>
+    ) : (
+      EMPTY
+    ),
+};
+
 const SALE_COLUMNS = [
   saleColumn,
   dateColumn,
@@ -132,6 +165,7 @@ const SALE_COLUMNS = [
     body: (row) => workerName(row.salesWorker) ?? EMPTY,
   },
   totalColumn,
+  paymentsColumn,
   statusColumn,
 ];
 

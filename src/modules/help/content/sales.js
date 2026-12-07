@@ -68,8 +68,9 @@ export const salesGuides = [
       "Solo se ofrecen las monedas que aceptan todos los productos del carrito.",
       "El cambio se calcula en la moneda de la venta.",
       "Si sale «No hay tasa de cambio configurada», falta la tasa de esa moneda en Nomencladores › Monedas.",
+      "Un pago por «Transferencia» pide la tarjeta a la que transfiere el cliente; si la tienda solo tiene una, ya viene elegida. El listado de ventas muestra en «Pagos» a qué tarjeta fue cada transferencia.",
     ],
-    related: ["venta-integrada", "borradores"],
+    related: ["venta-integrada", "borradores", "tarjetas-transferencia"],
   },
   {
     id: "borradores",
@@ -240,5 +241,34 @@ export const salesGuides = [
       "Solo se eliminan ventas canceladas o devueltas por completo; se pueden restaurar después (rol Super).",
     ],
     related: ["devoluciones"],
+  },
+  {
+    id: "tarjetas-transferencia",
+    title: "Tarjetas para transferencias",
+    summary:
+      "Las tarjetas a las que los clientes pueden transferir al pagar. El cajero elige una en cada pago por transferencia.",
+    routes: ["/sales/transfer-cards"],
+    before: ["Las gestionan Super, Principal y Administrador."],
+    steps: [
+      {
+        text: "En Ventas › Tarjetas para transferencias pulsa «Nueva tarjeta».",
+        path: "/sales/transfer-cards",
+      },
+      {
+        text: "Escribe el «Número», el «Titular» y el «Banco». Marca «Cuenta fiscal» si lo es.",
+      },
+      {
+        text: "En «Dónde se usa» elige hasta qué nivel llega: sin oficina, la usan todas las oficinas de la empresa; con oficina, solo esa; con departamento o equipo, solo ellos.",
+      },
+      {
+        text: "Pulsa «Guardar tarjeta». Desde ese momento aparece al cobrar con «Transferencia» en las tiendas donde se usa.",
+      },
+    ],
+    notes: [
+      "Desactiva una tarjeta («Activa») para que deje de ofrecerse sin borrarla.",
+      "Un Administrador crea y edita las tarjetas de su oficina; las de toda la empresa solo las ve.",
+      "Las ventas guardan una copia de la tarjeta: si después se edita o se elimina, las ventas anteriores no cambian.",
+    ],
+    related: ["cobro-varias-monedas"],
   },
 ];

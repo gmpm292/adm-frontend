@@ -4,11 +4,9 @@ import { Dialog } from "primereact/dialog";
 import { Dropdown } from "primereact/dropdown";
 import { InputNumber } from "primereact/inputnumber";
 import { Message } from "primereact/message";
-import {
-  PAYMENT_METHOD_LABELS,
-  formatMoney,
-} from "../../../statistics/format";
+import { PAYMENT_METHOD_LABELS, formatMoney } from "../../../statistics/format";
 import { amountToComplete, settle } from "../saleCart";
+import { transferCardLabel } from "../../format";
 
 const METHOD_OPTIONS = Object.entries(PAYMENT_METHOD_LABELS).map(
   ([value, label]) => ({ value, label }),
@@ -17,10 +15,13 @@ const METHOD_OPTIONS = Object.entries(PAYMENT_METHOD_LABELS).map(
 /**
  * Cobro de la venta: uno o varios pagos, en cualquiera de las monedas en que
  * puede cobrarse completa. Muestra al momento lo que falta o el cambio.
+ * A transfer payment needs one of `transferCards`: the card the customer
+ * sends the money to.
  */
 export function PaymentDialog({
   totals,
   currency,
+  transferCards = [],
   loading,
   error,
   onHide,
@@ -40,6 +41,24 @@ export function PaymentDialog({
   const otherTotals = totals.filter((t) => t.currency !== currency);
   const { total, pending, change } = settle(totals, currency, payments);
   const received = payments.filter((payment) => payment.amount > 0);
+  const missingCard = received.some(
+    (payment) =>
+      payment.paymentMethod === "TRANSFER" && !payment.transferCardId,
+  );
+  const cardOptions = transferCards.map((card) => ({
+    value: card.id,
+    label: `${transferCardLabel(card)}${card.isFiscalAccount ? " (fiscal)" : ""}`,
+  }));
+
+  // With a single card there is nothing to choose.
+  const setMethod = (key, paymentMethod) =>
+    update(key, {
+      paymentMethod,
+      transferCardId:
+        paymentMethod === "TRANSFER" && transferCards.length === 1
+          ? transferCards[0].id
+          : null,
+    });
 
   const update = (key, values) =>
     setPayments((current) =>
@@ -79,13 +98,16 @@ export function PaymentDialog({
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    if (pending > 0 || received.length === 0) return;
+    if (pending > 0 || received.length === 0 || missingCard) return;
     onConfirm(
-      received.map(({ amount, currency: code, paymentMethod }) => ({
-        amount,
-        currency: code,
-        paymentMethod,
-      })),
+      received.map(
+        ({ amount, currency: code, paymentMethod, transferCardId }) => ({
+          amount,
+          currency: code,
+          paymentMethod,
+          ...(paymentMethod === "TRANSFER" && { transferCardId }),
+        }),
+      ),
       change,
     );
   };
@@ -119,63 +141,78 @@ export function PaymentDialog({
 
         <div className="flex flex-column gap-2">
           {payments.map((payment, index) => (
-            <div key={payment.key} className="flex align-items-center gap-2">
-              <InputNumber
-                value={payment.amount}
-                onValueChange={(e) =>
-                  update(payment.key, { amount: e.value ?? 0 })
-                }
-                mode="decimal"
-                minFractionDigits={2}
-                maxFractionDigits={2}
-                min={0}
-                className="flex-1"
-                inputClassName="w-full"
-                aria-label={`Importe del pago ${index + 1}`}
-                autoFocus={index === 0}
-              />
-              {currencyOptions.length > 1 && (
-                <Dropdown
-                  value={payment.currency}
-                  options={currencyOptions}
-                  onChange={(e) => update(payment.key, { currency: e.value })}
-                  className="w-7rem"
-                  aria-label={`Moneda del pago ${index + 1}`}
+            <div key={payment.key} className="flex flex-column gap-2">
+              <div className="flex align-items-center gap-2">
+                <InputNumber
+                  value={payment.amount}
+                  onValueChange={(e) =>
+                    update(payment.key, { amount: e.value ?? 0 })
+                  }
+                  mode="decimal"
+                  minFractionDigits={2}
+                  maxFractionDigits={2}
+                  min={0}
+                  className="flex-1"
+                  inputClassName="w-full"
+                  aria-label={`Importe del pago ${index + 1}`}
+                  autoFocus={index === 0}
                 />
-              )}
-              <Dropdown
-                value={payment.paymentMethod}
-                options={METHOD_OPTIONS}
-                onChange={(e) =>
-                  update(payment.key, { paymentMethod: e.value })
-                }
-                className="w-11rem"
-                aria-label={`Forma del pago ${index + 1}`}
-              />
-              <Button
-                type="button"
-                icon="pi pi-equals"
-                text
-                rounded
-                severity="secondary"
-                aria-label="Poner lo que falta"
-                tooltip="Poner lo que falta"
-                tooltipOptions={{ position: "top" }}
-                onClick={() => complete(index)}
-              />
-              {payments.length > 1 && (
+                {currencyOptions.length > 1 && (
+                  <Dropdown
+                    value={payment.currency}
+                    options={currencyOptions}
+                    onChange={(e) => update(payment.key, { currency: e.value })}
+                    className="w-7rem"
+                    aria-label={`Moneda del pago ${index + 1}`}
+                  />
+                )}
+                <Dropdown
+                  value={payment.paymentMethod}
+                  options={METHOD_OPTIONS}
+                  onChange={(e) => setMethod(payment.key, e.value)}
+                  className="w-11rem"
+                  aria-label={`Forma del pago ${index + 1}`}
+                />
                 <Button
                   type="button"
-                  icon="pi pi-times"
+                  icon="pi pi-equals"
                   text
                   rounded
-                  severity="danger"
-                  aria-label={`Quitar el pago ${index + 1}`}
-                  onClick={() =>
-                    setPayments((current) =>
-                      current.filter((p) => p.key !== payment.key),
-                    )
+                  severity="secondary"
+                  aria-label="Poner lo que falta"
+                  tooltip="Poner lo que falta"
+                  tooltipOptions={{ position: "top" }}
+                  onClick={() => complete(index)}
+                />
+                {payments.length > 1 && (
+                  <Button
+                    type="button"
+                    icon="pi pi-times"
+                    text
+                    rounded
+                    severity="danger"
+                    aria-label={`Quitar el pago ${index + 1}`}
+                    onClick={() =>
+                      setPayments((current) =>
+                        current.filter((p) => p.key !== payment.key),
+                      )
+                    }
+                  />
+                )}
+              </div>
+              {payment.paymentMethod === "TRANSFER" && (
+                <Dropdown
+                  value={payment.transferCardId}
+                  options={cardOptions}
+                  onChange={(e) =>
+                    update(payment.key, { transferCardId: e.value })
                   }
+                  placeholder="Elige la tarjeta a la que transfiere"
+                  emptyMessage="No hay tarjetas para transferencias en esta tienda"
+                  invalid={payment.amount > 0 && !payment.transferCardId}
+                  filter={cardOptions.length > 8}
+                  className="w-full"
+                  aria-label={`Tarjeta del pago ${index + 1}`}
                 />
               )}
             </div>
@@ -212,6 +249,17 @@ export function PaymentDialog({
           </span>
         </div>
 
+        {missingCard && (
+          <Message
+            severity="warn"
+            text={
+              transferCards.length
+                ? "Elige la tarjeta de cada pago por transferencia"
+                : "Esta tienda no tiene tarjetas para transferencias: pide a un administrador que las añada"
+            }
+            className="w-full"
+          />
+        )}
         {error && <Message severity="error" text={error} className="w-full" />}
 
         <div className="flex justify-content-end gap-2">
@@ -227,7 +275,7 @@ export function PaymentDialog({
             label="Confirmar cobro"
             icon="pi pi-check"
             loading={loading}
-            disabled={pending > 0 || received.length === 0}
+            disabled={pending > 0 || received.length === 0 || missingCard}
           />
         </div>
       </form>
