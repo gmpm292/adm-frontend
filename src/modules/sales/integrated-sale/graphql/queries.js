@@ -44,6 +44,13 @@ export const GET_SALE_CATALOG = gql`
         name
         workerType
       }
+      transferCards {
+        id
+        number
+        holder
+        bank
+        isFiscalAccount
+      }
       currentWorkerId
       canChooseSeller
     }
@@ -112,6 +119,21 @@ export const SEARCH_CUSTOMERS = gql`
         ci
         phone
         email
+      }
+    }
+  }
+`;
+
+// Cards a draft sale's store accepts for transfer payments
+export const GET_SALE_TRANSFER_CARDS = gql`
+  query SaleTransferCards($officeId: Int) {
+    saleCatalog(officeId: $officeId) {
+      transferCards {
+        id
+        number
+        holder
+        bank
+        isFiscalAccount
       }
     }
   }

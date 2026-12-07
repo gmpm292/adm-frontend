@@ -61,6 +61,10 @@ export const GET_SALES = gql`
       totalCount
       data {
         ${SALE_FIELDS}
+        office {
+          id
+          name
+        }
       }
     }
   }

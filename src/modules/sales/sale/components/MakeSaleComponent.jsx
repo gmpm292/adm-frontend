@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useMutation } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
 import { Button } from "primereact/button";
 import { Dialog } from "primereact/dialog";
 import { Message } from "primereact/message";
@@ -7,6 +7,7 @@ import { ProgressSpinner } from "primereact/progressspinner";
 import { getErrorMessage } from "../../../../utils/errors";
 import { PaymentDialog } from "../../integrated-sale/components/PaymentDialog";
 import { MAKE_SALE, VALIDATE_SALE_PAYMENTS } from "../graphql/queries";
+import { GET_SALE_TRANSFER_CARDS } from "../../integrated-sale/graphql/queries";
 
 /**
  * Cobro de una venta en borrador. Pide al backend el precio de la venta en
@@ -18,6 +19,11 @@ export function MakeSaleComponent({ sale, onHide, onCharged }) {
   const [paymentError, setPaymentError] = useState(null);
   const [validatePayments] = useMutation(VALIDATE_SALE_PAYMENTS);
   const [makeSale, { loading }] = useMutation(MAKE_SALE);
+  // Cards the sale's store accepts for transfer payments
+  const { data: cardData } = useQuery(GET_SALE_TRANSFER_CARDS, {
+    variables: { officeId: sale.office?.id },
+    fetchPolicy: "network-only",
+  });
 
   useEffect(() => {
     let active = true;
@@ -56,6 +62,7 @@ export function MakeSaleComponent({ sale, onHide, onCharged }) {
       <PaymentDialog
         totals={quote.totals}
         currency={quote.currency}
+        transferCards={cardData?.saleCatalog?.transferCards ?? []}
         loading={loading}
         error={paymentError}
         onHide={onHide}

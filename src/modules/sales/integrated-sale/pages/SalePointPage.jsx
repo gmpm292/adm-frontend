@@ -418,6 +418,7 @@ export function SalePointPage() {
         <PaymentDialog
           totals={totals}
           currency={saleCurrency}
+          transferCards={catalog?.transferCards ?? []}
           loading={saving}
           error={paymentError}
           onHide={() => setPaying(false)}
