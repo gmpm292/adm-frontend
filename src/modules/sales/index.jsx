@@ -6,6 +6,7 @@ import { SaleDetailListPage } from "./sale-detail/pages/SaleDetailListPage";
 import { SalePointPage } from "./integrated-sale/pages/SalePointPage";
 import { DeliveryListPage } from "./delivery/pages/DeliveryListPage";
 import { TransferCardListPage } from "./transfer-card/pages/TransferCardListPage";
+import { DayReportPage } from "./day-report/pages/DayReportPage";
 
 export function SalesModule() {
   return (
@@ -17,6 +18,7 @@ export function SalesModule() {
       <Route path="integrated-sale" element={<SalePointPage />} />
       <Route path="deliveries" element={<DeliveryListPage />} />
       <Route path="transfer-cards" element={<TransferCardListPage />} />
+      <Route path="day-reports" element={<DayReportPage />} />
     </Routes>
   );
 }

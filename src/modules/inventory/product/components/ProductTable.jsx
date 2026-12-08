@@ -25,6 +25,13 @@ const totalStock = (product) =>
 
 const columns = [
   {
+    field: "code",
+    header: "Código",
+    sortable: true,
+    filter: true,
+    body: (row) => row.code,
+  },
+  {
     field: "name",
     header: "Producto",
     sortable: true,

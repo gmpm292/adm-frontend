@@ -75,6 +75,15 @@ export const menuConfig = [
           routePermissions["/sales/deliveries"]?.requiredRoles || [],
       },
       {
+        label: "Apertura y cierre",
+        icon: "pi pi-calendar-clock",
+        path: "/sales/day-reports",
+        permissions:
+          routePermissions["/sales/day-reports"]?.permissions || [],
+        requiredRoles:
+          routePermissions["/sales/day-reports"]?.requiredRoles || [],
+      },
+      {
         label: "Tarjetas para transferencias",
         icon: "pi pi-credit-card",
         path: "/sales/transfer-cards",

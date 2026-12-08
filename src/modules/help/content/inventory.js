@@ -52,7 +52,7 @@ export const inventoryGuides = [
     ],
     steps: [
       {
-        text: "Pulsa «Nuevo producto». En «Datos del producto» elige la «Categoría», escribe el «Nombre» y la «Unidad de medida».",
+        text: "Pulsa «Nuevo producto». En «Datos del producto» elige la «Categoría», escribe el «Nombre» y la «Unidad de medida». El «Código» se genera solo si lo dejas vacío; si el producto trae código de barras o QR, pon el cursor en «Código de barras o QR» y pásale el escáner.",
         path: "/inventory/products",
       },
       {
@@ -77,6 +77,7 @@ export const inventoryGuides = [
     ],
     notes: [
       "El nombre no se repite dentro de una categoría, contando los productos eliminados: si sale que hay uno eliminado con ese nombre, restáuralo.",
+      "El código (P00001, P00002...) es único en la empresa y no se reutiliza aunque el producto se elimine. Se puede cambiar al editar. El código de barras tampoco se repite entre productos activos.",
       "Un producto solo aparece en la Venta Integrada si tiene precio en una moneda activa y un inventario en esa oficina.",
       "La ficha («Ver ficha») muestra los precios en cada moneda y las existencias por ubicación.",
       "Cada variante es un producto: lleva sus propias existencias, se carga en «Cargar o enviar» y se vende por separado. Para añadir otra talla más adelante, crea de nuevo el producto con el mismo nombre y solo la talla nueva; si una ya existe, no se crea ninguna. Cambiar el precio de una no cambia las demás.",

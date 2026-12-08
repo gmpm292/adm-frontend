@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { IconField } from "primereact/iconfield";
 import { InputIcon } from "primereact/inputicon";
 import { InputText } from "primereact/inputtext";
@@ -10,6 +10,10 @@ import { formatMoney, formatNumber } from "../../../statistics/format";
 // Por debajo de estas unidades se avisa de que queda poco
 const LOW_STOCK = 5;
 const ALL_CATEGORIES = 0;
+// A hand scanner types a whole code in a few milliseconds and ends with
+// Enter; a person types much slower.
+const SCANNER_KEY_GAP_MS = 50;
+const SCANNER_MIN_LENGTH = 3;
 
 const normalize = (text) =>
   (text ?? "")
@@ -46,20 +50,88 @@ export function ProductCatalog({
       (product) =>
         product.stock > 0 &&
         (categoryId === ALL_CATEGORIES || product.categoryId === categoryId) &&
-        (!term || normalize(product.name).includes(term)),
+        (!term ||
+          normalize(product.name).includes(term) ||
+          normalize(product.code).includes(term) ||
+          normalize(product.barcode).includes(term)),
     );
   }, [products, search, categoryId]);
 
   const leftOf = (product) => product.stock - (quantities.get(product.id) ?? 0);
 
-  // Con un solo resultado, Enter lo añade: sirve para vender tecleando
+  /** Product whose barcode or code is exactly `text`, if it can be sold. */
+  const findByCode = (text) => {
+    const term = text.trim().toLowerCase();
+    if (!term) return undefined;
+    return products.find(
+      (product) =>
+        product.stock > 0 &&
+        (product.barcode?.toLowerCase() === term ||
+          product.code?.toLowerCase() === term),
+    );
+  };
+
+  /**
+   * Adds the product with that exact barcode or code. Returns false when
+   * there is none or it has no units left, so the caller can show the text.
+   */
+  const addByCode = (text) => {
+    const product = findByCode(text);
+    if (!product || leftOf(product) <= 0) return false;
+    onAdd(product);
+    return true;
+  };
+
+  // Enter adds the product whose barcode or code was typed or scanned; with
+  // a single result, that one: sirve para vender tecleando
   const handleSearchKeyDown = (event) => {
-    if (event.key !== "Enter" || visible.length !== 1) return;
-    if (leftOf(visible[0]) > 0) {
+    if (event.key !== "Enter") return;
+    if (addByCode(search)) {
+      setSearch("");
+      return;
+    }
+    if (visible.length === 1 && leftOf(visible[0]) > 0) {
       onAdd(visible[0]);
       setSearch("");
     }
   };
+
+  // Scans made while no text box has the focus (after tapping a product,
+  // for example) also add the product. With no match the scanned text goes
+  // to the search box, so the cashier sees what was read.
+  const addByCodeRef = useRef(addByCode);
+  addByCodeRef.current = addByCode;
+  useEffect(() => {
+    let buffer = "";
+    let lastKeyAt = 0;
+    const handleKeyDown = (event) => {
+      const target = event.target;
+      const typing =
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+      // Not while writing somewhere or with a dialog open (charging).
+      if (typing || document.querySelector(".p-dialog-mask")) {
+        buffer = "";
+        return;
+      }
+      const now = Date.now();
+      if (now - lastKeyAt > SCANNER_KEY_GAP_MS) buffer = "";
+      lastKeyAt = now;
+
+      if (event.key === "Enter") {
+        if (buffer.length >= SCANNER_MIN_LENGTH) {
+          event.preventDefault();
+          if (!addByCodeRef.current(buffer)) setSearch(buffer);
+        }
+        buffer = "";
+      } else if (event.key.length === 1) {
+        buffer += event.key;
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   // Leaving the search box for somewhere else on the page clears it on
   // return. Switching browser tab or window does not count as leaving.
@@ -83,8 +155,8 @@ export function ProductCatalog({
             onKeyDown={handleSearchKeyDown}
             onBlur={handleSearchBlur}
             onFocus={handleSearchFocus}
-            placeholder="Buscar producto"
-            aria-label="Buscar producto"
+            placeholder="Buscar o escanear producto"
+            aria-label="Buscar producto por nombre, código o código de barras"
             autoFocus
           />
         </IconField>

@@ -29,6 +29,8 @@ export const GET_SALE_CATALOG = gql`
       products {
         id
         name
+        code
+        barcode
         categoryId
         categoryName
         unit

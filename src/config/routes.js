@@ -139,6 +139,11 @@ export const routePermissions = {
     requiredRoles: [],
     title: "Mensajerías",
   },
+  "/sales/day-reports": {
+    permissions: [],
+    requiredRoles: ["SUPER", "PRINCIPAL", "ADMIN", "MANAGER", "SUPERVISOR"],
+    title: "Apertura y cierre",
+  },
   "/sales/transfer-cards": {
     permissions: [],
     requiredRoles: ["SUPER", "PRINCIPAL", "ADMIN"],

@@ -66,6 +66,17 @@ export function ProductDetailForm({ productId, onHide, onEdit }) {
         <>
           <ul className="ui-info-list">
             <InfoRow
+              icon="pi pi-hashtag"
+              label="Código"
+              detail={
+                product.barcode
+                  ? `Código de barras: ${product.barcode}`
+                  : "Sin código de barras"
+              }
+            >
+              {product.code}
+            </InfoRow>
+            <InfoRow
               icon="pi pi-tag"
               label="Categoría"
               detail={
