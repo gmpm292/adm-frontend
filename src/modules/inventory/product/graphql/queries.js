@@ -7,6 +7,8 @@ export const GET_PRODUCTS = gql`
       data {
         id
         name
+        code
+        barcode
         deletedAt
         unitOfMeasure {
           id
@@ -38,6 +40,8 @@ export const GET_PRODUCT_BY_ID = gql`
     product(id: $id) {
       id
       name
+      code
+      barcode
       costPrice
       costCurrency
       basePrice

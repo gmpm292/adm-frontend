@@ -35,6 +35,8 @@ const marginOf = (cost, price) =>
 /** Estado inicial del formulario a partir del producto guardado */
 const toForm = (product) => ({
   name: product?.name ?? "",
+  code: product?.code ?? "",
+  barcode: product?.barcode ?? "",
   category: product?.category ?? null,
   unitOfMeasureId: product?.unitOfMeasure?.id ?? null,
   materialCostId: product?.materialCost?.id ?? null,
@@ -217,6 +219,13 @@ function ProductFormDialog({ product, onHide, onSaved }) {
   const errors = {
     category: form.category ? null : "Elige la categoría",
     name: form.name.trim() ? null : "Escribe el nombre",
+    // New products may leave it empty: the server generates one.
+    code:
+      isEdit && !form.code.trim()
+        ? "Escribe el código"
+        : /^[A-Za-z0-9._-]*$/.test(form.code.trim())
+          ? null
+          : "Solo letras, números, punto, guion y guion bajo",
     unitOfMeasureId: form.unitOfMeasureId ? null : "Elige la unidad de medida",
     costPrice:
       form.costPrice === null || form.costPrice === undefined
@@ -316,6 +325,11 @@ function ProductFormDialog({ product, onHide, onSaved }) {
     return {
       categoryId: form.category.id,
       name: form.name.trim(),
+      // Variants always get generated codes and no barcode.
+      ...(!variantValues.length && {
+        code: form.code.trim() || null,
+        barcode: form.barcode.trim() || null,
+      }),
       unitOfMeasureId: form.unitOfMeasureId,
       costPrice: form.costPrice,
       costCurrency: form.costCurrency,
@@ -464,6 +478,52 @@ function ProductFormDialog({ product, onHide, onSaved }) {
                   invalid={!!shown("name")}
                   maxLength={100}
                   autoFocus={!isEdit}
+                />
+              </FormField>
+            </div>
+            <div className="col-12 md:col-6">
+              <FormField
+                label="Código"
+                htmlFor="product-code"
+                required={isEdit}
+                hint={
+                  isEdit
+                    ? "Único en la empresa"
+                    : variantValues.length
+                      ? "Cada variante recibe su propio código"
+                      : "Vacío: se genera solo (P00001, P00002...)"
+                }
+                error={shown("code")}
+              >
+                <InputText
+                  id="product-code"
+                  value={form.code}
+                  onChange={(e) => set("code", e.target.value.toUpperCase())}
+                  placeholder={isEdit ? "" : "Automático"}
+                  maxLength={30}
+                  disabled={!isEdit && variantValues.length > 0}
+                  invalid={!!shown("code")}
+                />
+              </FormField>
+            </div>
+            <div className="col-12 md:col-6">
+              <FormField
+                label="Código de barras o QR"
+                htmlFor="product-barcode"
+                hint={
+                  !isEdit && variantValues.length
+                    ? "Las variantes se crean sin él: ponlo después en cada una"
+                    : "Vacío si no tiene. Pon el cursor aquí y pásale el escáner"
+                }
+              >
+                <InputText
+                  id="product-barcode"
+                  value={form.barcode}
+                  onChange={(e) => set("barcode", e.target.value)}
+                  // The scanner ends with Enter: do not submit the form.
+                  onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+                  maxLength={255}
+                  disabled={!isEdit && variantValues.length > 0}
                 />
               </FormField>
             </div>
