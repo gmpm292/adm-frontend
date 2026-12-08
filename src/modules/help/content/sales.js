@@ -16,7 +16,7 @@ export const salesGuides = [
         path: "/sales/integrated-sale",
       },
       {
-        text: "Busca con «Buscar producto» o filtra por categoría. Cada toque en una tarjeta suma una unidad; la tarjeta indica cuántas quedan («Quedan N», «Agotado»).",
+        text: "Busca por nombre, código o código de barras con «Buscar o escanear producto», o filtra por categoría. Cada toque en una tarjeta suma una unidad; la tarjeta indica cuántas quedan («Quedan N», «Agotado»).",
       },
       {
         text: "En el ticket, ajusta las cantidades con + y − o quita una línea con la X. Las líneas marcadas en rojo (sin existencias, por debajo del mínimo...) hay que corregirlas antes de cobrar.",
@@ -40,6 +40,7 @@ export const salesGuides = [
       "El ticket se imprime desde «Venta cobrada» o, más tarde, desde el listado de ventas (botón de la impresora en cada fila) o desde la ficha de la venta con «Imprimir vale». Para imprimir hace falta QZ Tray abierto en el equipo.",
       "Si sale «Stock insuficiente», otro vendedor se llevó el producto mientras tanto: el catálogo se recarga solo; revisa las cantidades.",
       "Si quieres reservar los productos y cobrar más tarde, usa «Guardar borrador» en lugar de «Cobrar».",
+      "Con el escáner de mano: pasa el código y el producto se suma solo, esté o no el cursor en el buscador. Si no se encuentra, el código leído queda escrito en el buscador. El producto necesita su «Código de barras o QR» en Inventario › Productos.",
     ],
     related: ["cobro-varias-monedas", "borradores", "ventas-en-espera", "mensajeria"],
   },
@@ -270,5 +271,38 @@ export const salesGuides = [
       "Las ventas guardan una copia de la tarjeta: si después se edita o se elimina, las ventas anteriores no cambian.",
     ],
     related: ["cobro-varias-monedas"],
+  },
+  {
+    id: "apertura-cierre",
+    title: "Apertura y cierre del día",
+    summary:
+      "Contar las existencias de la tienda al empezar y al terminar el día y, al cerrar, ver lo vendido y lo cobrado en efectivo y por cada tarjeta.",
+    routes: ["/sales/day-reports"],
+    before: [
+      "Lo usan Supervisor, Gerente, Administrador, Principal y Super, cada uno con su tienda. Principal y Super eligen la tienda.",
+    ],
+    steps: [
+      {
+        text: "En Ventas › Apertura y cierre elige el «Día», el «Momento» («Apertura» o «Cierre») y los «Inventarios»: «Inventarios de venta» (de los que descuentan las ventas) o «Almacenes».",
+        path: "/sales/day-reports",
+      },
+      {
+        text: "En la apertura sale cada inventario en orden alfabético con sus existencias al empezar el día. En el cierre de los inventarios de venta sale primero «Ventas del día» (ingresos, efectivo y transferencias por tarjeta) y la tabla va de lo más vendido a lo menos.",
+      },
+      {
+        text: "Para contar a mano pulsa «Imprimir o guardar PDF»: la columna «Contado» sale vacía para apuntar. O escribe lo contado en «Contado» y la «Diferencia» se calcula sola (en rojo si no cuadra).",
+      },
+      {
+        text: "Añade «Notas» si hace falta y pulsa «Guardar apertura» o «Guardar cierre». Queda en «Reportes guardados», donde se puede ver e imprimir otra vez.",
+      },
+    ],
+    notes: [
+      "Se guarda una apertura y un cierre por tienda, día y tipo de inventario. Para repetirlo, un Administrador, Principal o Super elimina el guardado desde «Reportes guardados».",
+      "El reporte guardado es una copia: las ventas o movimientos posteriores no lo cambian.",
+      "Las existencias de un día pasado se calculan con los movimientos de inventario, así que el reporte de ayer muestra las cifras de ayer. Los borradores ya descontaron sus productos.",
+      "El efectivo es sin el cambio devuelto. Una venta pagada con dos métodos cuenta en los dos, por eso los números de ventas no suman el total.",
+      "El importe de cada producto es lo cobrado en las ventas de la moneda elegida; el precio es el de ahora.",
+    ],
+    related: ["tarjetas-transferencia", "consultar-ventas"],
   },
 ];
