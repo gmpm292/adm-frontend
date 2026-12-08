@@ -242,7 +242,7 @@ export function Sales() {
         <div className="col-12 xl:col-4">
           <Card
             title="Métodos de pago"
-            subTitle="Importe cobrado con cada uno"
+            subTitle="Importe cobrado con cada uno, sin el cambio devuelto"
             className="h-full"
           >
             <RankingList
@@ -255,6 +255,26 @@ export function Sales() {
                 valueLabel: formatMoney(method.amount, currency),
               }))}
             />
+            {/* Refunds are not taken off any method: shown apart so that
+                methods minus refunds add up to the revenue. */}
+            {statistics.refundedAmount > 0 && (
+              <ul className="ui-info-list mt-3">
+                <InfoRow
+                  icon="pi pi-replay"
+                  label="Devoluciones"
+                  detail="Devuelto de ventas cobradas en el periodo"
+                >
+                  {formatMoney(-statistics.refundedAmount, currency)}
+                </InfoRow>
+                <InfoRow
+                  icon="pi pi-wallet"
+                  label="Ingresos"
+                  detail="Cobrado menos devuelto"
+                >
+                  {formatMoney(statistics.revenue, currency)}
+                </InfoRow>
+              </ul>
+            )}
           </Card>
         </div>
 

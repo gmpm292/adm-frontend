@@ -96,6 +96,7 @@ export const SALES_STATISTICS = gql`
         count
         amount
       }
+      refundedAmount
       byStatus {
         key
         count
