@@ -134,6 +134,7 @@ export const startGuides = [
     notes: [
       "Cuentan como ingreso las ventas cobradas («Confirmada» o «Devolución parcial»), restando lo devuelto. Borradores, canceladas y devueltas por completo no suman.",
       "Los importes de monedas distintas nunca se suman: cada moneda se mira por separado.",
+      "«Métodos de pago» cuenta lo cobrado sin el cambio devuelto, que se resta del efectivo. Lo devuelto aparece debajo en «Devoluciones»: los métodos menos las devoluciones dan los ingresos. Si una venta se cobró en otra moneda, ese pago sale al elegir esa moneda y no cuadra en la de la venta.",
       "Cada persona ve los datos de su ámbito (su empresa, oficina, departamento o equipo). Solo el rol Super ve todas las empresas y puede filtrar por una.",
       "Los periodos de más de 92 días se agrupan por mes en lugar de por día.",
     ],
