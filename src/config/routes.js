@@ -141,7 +141,7 @@ export const routePermissions = {
   },
   "/sales/day-reports": {
     permissions: [],
-    requiredRoles: ["SUPER", "PRINCIPAL", "ADMIN", "MANAGER", "SUPERVISOR"],
+    requiredRoles: ["SUPER", "PRINCIPAL", "ADMIN", "MANAGER", "SUPERVISOR", "AGENT"],
     title: "Apertura y cierre",
   },
   "/sales/transfer-cards": {
