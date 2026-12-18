@@ -139,4 +139,42 @@ export const startGuides = [
       "Los periodos de más de 92 días se agrupan por mes en lugar de por día.",
     ],
   },
+  {
+    id: "patrimonio",
+    title: "Ver el patrimonio y su crecimiento",
+    summary:
+      "Cuánto dinero hay invertido en inventario en cada empresa y oficina, en USD, y cómo crece con el tiempo.",
+    routes: ["/statistics/wealth"],
+    before: [
+      "Solo lo ve el rol Super.",
+      "La moneda USD tiene que estar en Nomencladores › Monedas con su tasa de cambio, igual que las monedas de costo y de venta de los productos.",
+    ],
+    steps: [
+      {
+        text: "En Panel Principal › Patrimonio arriba salen el valor del inventario «Al costo» (lo invertido), «A precio de venta» (lo que entraría vendiéndolo todo) y el «Margen potencial», todo en USD.",
+        path: "/statistics/wealth",
+      },
+      {
+        text: "Elige la empresa y la oficina en los desplegables, o déjalos vacíos para ver todas.",
+      },
+      {
+        text: "Elige el periodo («30 días», «90 días», «Este año» o «12 meses») para ver la «Evolución del patrimonio» y el «Crecimiento» entre el primer y el último cierre.",
+      },
+      {
+        text: "La tabla «Por oficina» reparte el valor de ahora entre las oficinas, con su peso en el total y su margen.",
+      },
+      {
+        text: "Para ver días anteriores a que empezaran las fotos, pulsa «Reconstruir días pasados» y elige las fechas.",
+      },
+    ],
+    notes: [
+      "Cada noche, después de las 12, se guarda una foto con el valor del inventario de cada oficina al cerrar el día, con los precios y las tasas de ese momento. El crecimiento se mide con esas fotos.",
+      "Los importes se pasan a CUP con la tasa de cada moneda y de CUP a USD con la del USD. Comparar el crecimiento en USD con el de CUP muestra cuánto es solo devaluación.",
+      "Los días reconstruidos son una estimación: las existencias de ese día con los precios y tasas del día en que se reconstruyeron. En la gráfica van en línea discontinua.",
+      "La tasa anual solo sale con 90 días o más entre el primer y el último cierre.",
+      "Un producto cuya moneda no tiene tasa de cambio no se valora: aparece un aviso con cuántos son.",
+      "Las existencias negativas cuentan como cero.",
+    ],
+    related: ["estadisticas", "apertura-cierre"],
+  },
 ];

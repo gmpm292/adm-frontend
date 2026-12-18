@@ -27,6 +27,14 @@ export const menuConfig = [
         requiredRoles:
           routePermissions["/statistics/sales"]?.requiredRoles || [],
       },
+      {
+        label: "Patrimonio",
+        icon: "pi pi-building-columns",
+        path: "/statistics/wealth",
+        permissions: routePermissions["/statistics/wealth"]?.permissions || [],
+        requiredRoles:
+          routePermissions["/statistics/wealth"]?.requiredRoles || [],
+      },
     ],
   },
   {

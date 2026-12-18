@@ -235,9 +235,17 @@ export function NoData({ message = "No hay datos en este periodo" }) {
 
 /**
  * Indicador: una cifra con su etiqueta, su icono y, si se da, la variación
- * frente al periodo anterior.
+ * (por defecto, frente al periodo anterior; `changeHint` cambia el texto).
  */
-export function StatCard({ label, value, icon, change, changeLabel, hint }) {
+export function StatCard({
+  label,
+  value,
+  icon,
+  change,
+  changeLabel,
+  changeHint = "frente al periodo anterior",
+  hint,
+}) {
   const trend = change > 0 ? "up" : change < 0 ? "down" : "flat";
 
   return (
@@ -261,7 +269,7 @@ export function StatCard({ label, value, icon, change, changeLabel, hint }) {
             />
           )}
           {changeLabel}
-          <span className="ui-stat__hint">frente al periodo anterior</span>
+          <span className="ui-stat__hint">{changeHint}</span>
         </span>
       ) : (
         hint && <span className="ui-stat__hint">{hint}</span>

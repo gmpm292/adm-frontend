@@ -19,6 +19,7 @@ import { TwoFactorPage } from "./modules/auth/pages/TwoFactorPage";
 import { AppShell } from "./layout/components/AppShell";
 import { Analytics } from "./modules/statistics/pages/Analytics";
 import { Sales } from "./modules/statistics/pages/Sales";
+import { Wealth } from "./modules/statistics/pages/Wealth";
 import { UserListPage } from "./modules/user/pages/UserListPage";
 
 import { CompanyModule } from "./modules/company";
@@ -87,6 +88,10 @@ function App() {
                 <Route
                   path="/statistics/sales"
                   element={<Sales />}
+                />
+                <Route
+                  path="/statistics/wealth"
+                  element={<Wealth />}
                 />
                 <Route
                   path="/users"
