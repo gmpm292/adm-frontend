@@ -279,7 +279,7 @@ export const salesGuides = [
       "Contar las existencias de la tienda al empezar y al terminar el día y, al cerrar, ver lo vendido y lo cobrado en efectivo y por cada tarjeta.",
     routes: ["/sales/day-reports"],
     before: [
-      "Lo usan Supervisor, Gerente, Administrador, Principal y Super, cada uno con su tienda. Principal y Super eligen la tienda.",
+      "Lo usan Agente, Supervisor, Gerente, Administrador, Principal y Super, cada uno con su tienda. Principal y Super eligen la tienda.",
     ],
     steps: [
       {
@@ -299,6 +299,7 @@ export const salesGuides = [
     notes: [
       "Se guarda una apertura y un cierre por tienda, día y tipo de inventario. Para repetirlo, un Administrador, Principal o Super elimina el guardado desde «Reportes guardados».",
       "El reporte guardado es una copia: las ventas o movimientos posteriores no lo cambian.",
+      "Si una tienda no guarda el cierre, el sistema lo guarda solo después de las 12 de la noche, sin unidades contadas y con la nota «Cierre guardado automáticamente», para los inventarios de venta y los almacenes.",
       "Las existencias de un día pasado se calculan con los movimientos de inventario, así que el reporte de ayer muestra las cifras de ayer. Los borradores ya descontaron sus productos.",
       "El efectivo es sin el cambio devuelto. Una venta pagada con dos métodos cuenta en los dos, por eso los números de ventas no suman el total.",
       "El importe de cada producto es lo cobrado en las ventas de la moneda elegida; el precio es el de ahora.",

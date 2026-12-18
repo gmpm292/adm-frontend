@@ -9,6 +9,11 @@ export const routePermissions = {
     requiredRoles: [],
     title: "Reporte de ventas",
   },
+  "/statistics/wealth": {
+    permissions: [],
+    requiredRoles: ["SUPER"],
+    title: "Patrimonio",
+  },
   "/users": {
     permissions: [],
     requiredRoles: ["SUPER"],
