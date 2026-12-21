@@ -25,6 +25,7 @@ import {
   personName,
 } from "../format";
 import { DeclarationSheet } from "./DeclarationSheet";
+import { RedoDeclarationsDialog } from "./RedoDeclarationsDialog";
 
 const LATEST = 100;
 
@@ -83,12 +84,29 @@ function SavedDeclarationDialog({ id, onHide }) {
   );
 }
 
-/** Últimas declaraciones guardadas; se pueden eliminar para repetirlas. */
-export function SavedDeclarations({ openId, onOpen, onClose }) {
+/**
+ * Últimas declaraciones guardadas de la tienda; se pueden eliminar para
+ * repetirlas o rehacer todas desde un día, salvo las del periodo bloqueado.
+ */
+export function SavedDeclarations({
+  officeId,
+  officeArg,
+  lock,
+  openId,
+  onOpen,
+  onClose,
+}) {
+  const [redoOpen, setRedoOpen] = useState(false);
+  const lockedUntil = lock?.lockedUntil ?? null;
+  const isLocked = (row) => !!lockedUntil && row.declarationDate <= lockedUntil;
   const { data, loading, error, refetch } = useQuery(GET_DECLARATIONS, {
+    skip: !officeId,
     variables: {
       options: {
         take: LATEST,
+        filters: [
+          { property: "office.id", operator: "EQUAL", value: String(officeId) },
+        ],
         sorts: [
           { property: "declarationDate", direction: "DESC" },
           { property: "createdAt", direction: "DESC" },
@@ -121,7 +139,29 @@ export function SavedDeclarations({ openId, onOpen, onClose }) {
     });
 
   return (
-    <Card title="Declaraciones guardadas" subTitle="Las últimas guardadas">
+    <Card
+      title={
+        <div className="flex flex-wrap align-items-center justify-content-between gap-2">
+          <span>Declaraciones guardadas</span>
+          {lock?.saved && (
+            <Button
+              label="Rehacer desde un día…"
+              icon="pi pi-replay"
+              severity="secondary"
+              outlined
+              size="small"
+              disabled={declarations.length === 0}
+              onClick={() => setRedoOpen(true)}
+            />
+          )}
+        </div>
+      }
+      subTitle={
+        lockedUntil
+          ? `Las últimas guardadas de la tienda. Hasta el ${formatCalendarDay(lockedUntil)} están bloqueadas.`
+          : "Las últimas guardadas de la tienda"
+      }
+    >
       <ConfirmDialog />
       {removeError && (
         <Message severity="error" text={removeError} className="w-full mb-3" />
@@ -187,21 +227,44 @@ export function SavedDeclarations({ openId, onOpen, onClose }) {
                   tooltip="Ver, imprimir o exportar"
                   onClick={() => onOpen(row.id)}
                 />
-                <Button
-                  icon="pi pi-trash"
-                  rounded
-                  text
-                  severity="danger"
-                  aria-label="Eliminar"
-                  tooltip="Eliminar para hacerla de nuevo"
-                  onClick={() => confirmRemove(row)}
-                />
+                {isLocked(row) ? (
+                  <Button
+                    icon="pi pi-lock"
+                    rounded
+                    text
+                    severity="secondary"
+                    aria-label="Bloqueada"
+                    tooltip="Bloqueada: no se puede eliminar ni rehacer"
+                    tooltipOptions={{ showOnDisabled: true }}
+                    disabled
+                  />
+                ) : (
+                  <Button
+                    icon="pi pi-trash"
+                    rounded
+                    text
+                    severity="danger"
+                    aria-label="Eliminar"
+                    tooltip="Eliminar para hacerla de nuevo"
+                    onClick={() => confirmRemove(row)}
+                  />
+                )}
               </div>
             )}
           />
         </DataTable>
       )}
       {openId && <SavedDeclarationDialog id={openId} onHide={onClose} />}
+      {redoOpen && lock?.saved && (
+        <RedoDeclarationsDialog
+          office={lock.office}
+          officeArg={officeArg}
+          startDate={lock.startDate}
+          lockedUntil={lockedUntil}
+          declarations={declarations}
+          onHide={() => setRedoOpen(false)}
+        />
+      )}
     </Card>
   );
 }

@@ -7,6 +7,19 @@ export { formatMoney, formatNumber, formatCalendarDay };
 export { toCalendarDay, personName } from "../sales/day-report/format";
 
 /** Todo se declara en CUP */
+/** "2026-12-01" → fecha local, para el calendario */
+export const fromCalendarDay = (day) => {
+  const [year, month, date] = day.split("-").map(Number);
+  return new Date(year, month - 1, date);
+};
+
+/** "2026-12-01" más `days` días, como "2026-12-02" */
+export const addCalendarDays = (day, days) => {
+  const [year, month, date] = day.split("-").map(Number);
+  const next = new Date(Date.UTC(year, month - 1, date + days));
+  return next.toISOString().slice(0, 10);
+};
+
 export const CUP = "CUP";
 export const cup = (amount) => formatMoney(amount, CUP);
 

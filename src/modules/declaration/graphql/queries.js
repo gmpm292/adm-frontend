@@ -11,6 +11,12 @@ const SETTINGS_FIELDS = `
   enabled
   percentage
   startDate
+  lockedUntil
+  lockedAt
+  lockedBy {
+    id
+    name
+  }
   cards {
     id
     number
@@ -43,6 +49,29 @@ export const GET_DECLARATION_SETTINGS = gql`
 export const SAVE_DECLARATION_SETTINGS = gql`
   mutation SaveDeclarationSettings($input: SaveDeclarationSettingsInput!) {
     saveDeclarationSettings(input: $input) {
+      ${SETTINGS_FIELDS}
+    }
+  }
+`;
+
+/** Lo justo para saber desde cuándo se declara y hasta cuándo está bloqueado */
+export const GET_DECLARATION_LOCK = gql`
+  query DeclarationLock($officeId: Int) {
+    declarationSettings(officeId: $officeId) {
+      office {
+        id
+        name
+      }
+      saved
+      startDate
+      lockedUntil
+    }
+  }
+`;
+
+export const LOCK_DECLARATIONS = gql`
+  mutation LockDeclarations($input: LockDeclarationsInput!) {
+    lockDeclarations(input: $input) {
       ${SETTINGS_FIELDS}
     }
   }
@@ -137,6 +166,7 @@ export const GET_DECLARATION_PREVIEW = gql`
         paymentMethods
       }
       savedDeclarationId
+      locked
     }
   }
 `;
@@ -198,6 +228,22 @@ export const CREATE_DECLARATION = gql`
   mutation CreateDeclaration($input: CreateDeclarationInput!) {
     createDeclaration(input: $input) {
       id
+    }
+  }
+`;
+
+export const REDO_DECLARATIONS = gql`
+  mutation RedoDeclarations($input: RedoDeclarationsInput!) {
+    redoDeclarations(input: $input) {
+      date
+      previousDeclaredAmount
+      previousCarry
+      declaration {
+        id
+        declaredAmount
+        carry
+        target
+      }
     }
   }
 `;
