@@ -20,19 +20,21 @@ import {
   PageHeader,
 } from "../../../components/ui";
 import { getErrorMessage } from "../../../utils/errors";
+import { DeclarationLockCard } from "../components/DeclarationLockCard";
 import { OfficeSelect } from "../components/OfficeSelect";
 import { useOfficeChoice } from "../hooks/useOfficeChoice";
 import {
   GET_DECLARATION_SETTINGS,
   SAVE_DECLARATION_SETTINGS,
 } from "../graphql/queries";
-import { cardLabel, formatNumber, toCalendarDay } from "../format";
-
-/** "2026-12-01" → fecha local, para el calendario */
-const fromCalendarDay = (day) => {
-  const [year, month, date] = day.split("-").map(Number);
-  return new Date(year, month - 1, date);
-};
+import {
+  addCalendarDays,
+  cardLabel,
+  formatCalendarDay,
+  formatNumber,
+  fromCalendarDay,
+  toCalendarDay,
+} from "../format";
 
 /** Estado del formulario a partir de lo guardado (o lo de por defecto). */
 const formFrom = (settings) => ({
@@ -67,11 +69,19 @@ export function DeclarationSettingsPage() {
   const [form, setForm] = useState(null);
   const [search, setSearch] = useState("");
   const [savedOk, setSavedOk] = useState(false);
+  // El bloqueo se cambia aparte: no toca lo que se está editando.
+  const [lockView, setLockView] = useState(null);
 
   useEffect(() => {
     setForm(settings ? formFrom(settings) : null);
     setSavedOk(false);
+    setLockView(null);
   }, [settings]);
+
+  const lockState = lockView ?? settings;
+  const lockedUntil = lockState?.lockedUntil ?? null;
+  // La fecha de inicio no puede entrar ni salir del periodo bloqueado.
+  const startLocked = !!lockedUntil && settings?.startDate <= lockedUntil;
 
   const [save, { loading: saving, error: saveError }] = useMutation(
     SAVE_DECLARATION_SETTINGS,
@@ -191,7 +201,11 @@ export function DeclarationSettingsPage() {
                 <FormField
                   label="Fecha de inicio"
                   htmlFor="decl-start"
-                  hint="Primer día que se declara. Lo anterior no cuenta para la reposición ni para compensar entre días: ponla el día en que los inventarios estén cuadrados."
+                  hint={
+                    startLocked
+                      ? `No se puede cambiar: está en el periodo bloqueado (hasta el ${formatCalendarDay(lockedUntil)}).`
+                      : "Primer día que se declara. Lo anterior no cuenta para la reposición ni para compensar entre días: ponla el día en que los inventarios estén cuadrados."
+                  }
                   required
                 >
                   <Calendar
@@ -199,6 +213,12 @@ export function DeclarationSettingsPage() {
                     value={form.startDate}
                     onChange={(e) => e.value && update({ startDate: e.value })}
                     dateFormat="dd/mm/yy"
+                    disabled={startLocked}
+                    minDate={
+                      lockedUntil && !startLocked
+                        ? fromCalendarDay(addCalendarDays(lockedUntil, 1))
+                        : undefined
+                    }
                     showIcon
                   />
                 </FormField>
@@ -352,6 +372,15 @@ export function DeclarationSettingsPage() {
               loading={saving}
               disabled={form.percentage === null}
               onClick={handleSave}
+            />
+          </div>
+
+          <div className="mt-4">
+            <DeclarationLockCard
+              key={settings.office.id}
+              settings={lockState}
+              officeArg={choice.officeArg}
+              onChange={setLockView}
             />
           </div>
         </>

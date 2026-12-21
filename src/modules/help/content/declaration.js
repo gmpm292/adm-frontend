@@ -33,8 +33,9 @@ export const declarationGuides = [
       "La fecha de inicio marca desde cuándo se cuenta lo que hay que reponer y desde cuándo se compensan los días. Cambiarla no borra nada: solo cambia qué declaraciones cuentan.",
       "Un inventario que no participa no se declara ni se repone. Si una venta a tarjeta fiscal lo lleva, se cambia por otros productos vendidos en efectivo.",
       "Un inventario que no se puede reponer se declara completo todos los días, aunque se haya vendido por transferencia a una tarjeta no fiscal.",
+      "Los cambios de la configuración no tocan las declaraciones ya guardadas. Para aplicarlos a días anteriores, usa «Rehacer desde un día…» en Ventas › Declaración.",
     ],
-    related: ["declaracion-dia", "reposicion"],
+    related: ["declaracion-dia", "bloquear-declaraciones", "reposicion"],
   },
   {
     id: "declaracion-dia",
@@ -70,8 +71,42 @@ export const declarationGuides = [
       "Si un día se declara de más o de menos, los días siguientes del mismo mes se ajustan para compensar.",
       "Si no se guarda, el sistema guarda la declaración sola después de las 12 de la noche con la nota «Declaración guardada automáticamente».",
       "Una declaración guardada es una copia: para repetirla, elimínala desde «Declaraciones guardadas».",
+      "Para recalcular varios días con la configuración actual, pulsa «Rehacer desde un día…» en «Declaraciones guardadas» y elige el primer día. Se eliminan y se vuelven a guardar en orden todas las guardadas desde ese día, conservando las ventas añadidas o quitadas a mano y las notas. Al final se ve lo declarado antes y ahora.",
+      "Los días bloqueados (con un candado) no se pueden guardar, eliminar ni rehacer.",
     ],
-    related: ["configurar-declaracion", "reposicion", "apertura-cierre"],
+    related: [
+      "configurar-declaracion",
+      "bloquear-declaraciones",
+      "reposicion",
+      "apertura-cierre",
+    ],
+  },
+  {
+    id: "bloquear-declaraciones",
+    title: "Bloquear lo ya declarado",
+    summary:
+      "Que las declaraciones ya presentadas no cambien: hasta el día bloqueado no se guardan, eliminan ni rehacen.",
+    routes: ["/declaration/settings"],
+    before: [
+      "La tienda tiene que tener la declaración configurada (Configuración › Declaración).",
+    ],
+    steps: [
+      {
+        text: "En Configuración › Declaración elige la «Tienda» y baja hasta «Bloqueo de lo declarado».",
+        path: "/declaration/settings",
+      },
+      {
+        text: "En «Bloquear hasta el día» elige el último día ya presentado. Solo se pueden bloquear días terminados.",
+      },
+      { text: "Pulsa «Bloquear hasta este día» y confirma." },
+    ],
+    notes: [
+      "Hasta ese día (incluido) las declaraciones no se pueden guardar, eliminar ni rehacer, y la tarea de la noche no guarda las que falten. Guarda antes las que quieras tener.",
+      "La fecha de inicio no puede entrar en el periodo bloqueado ni moverse si ya está dentro.",
+      "Principal puede adelantar el bloqueo. Atrasarlo o quitarlo solo lo puede hacer Super.",
+      "Se guarda quién puso el bloqueo y cuándo.",
+    ],
+    related: ["declaracion-dia", "configurar-declaracion"],
   },
   {
     id: "reposicion",

@@ -26,6 +26,7 @@ import {
 import { SavedDeclarations } from "../components/SavedDeclarations";
 import {
   CREATE_DECLARATION,
+  GET_DECLARATION_LOCK,
   GET_DECLARATION_PREVIEW,
 } from "../graphql/queries";
 import {
@@ -33,6 +34,7 @@ import {
   cup,
   declarationFileName,
   declarationSheets,
+  formatCalendarDay,
   formatNumber,
   saleName,
   timeOf,
@@ -82,12 +84,22 @@ export function DeclarationPage() {
     setSaved(false);
   }, [choice.officeId, date]);
 
+  const { data: lockData } = useQuery(GET_DECLARATION_LOCK, {
+    variables: choice.officeArg,
+    skip: !choice.ready,
+    fetchPolicy: "cache-and-network",
+  });
+  const lock = lockData?.declarationSettings;
+
   const [createDeclaration, { loading: saving, error: saveError }] =
     useMutation(CREATE_DECLARATION, {
       refetchQueries: ["Declarations", "DeclarationPreview"],
     });
 
   const isSaved = !!declaration?.savedDeclarationId;
+  const isLocked = !!declaration?.locked;
+  // Lo bloqueado ni se ajusta ni se guarda.
+  const editable = !isSaved && !isLocked;
   const adjusted = included.length + excluded.length > 0;
 
   const handleSave = async () => {
@@ -102,7 +114,7 @@ export function DeclarationPage() {
   };
 
   const saleAction = (sale) => {
-    if (isSaved) return null;
+    if (!editable) return null;
     if (included.includes(sale.saleId)) {
       return (
         <SaleActionButton
@@ -234,10 +246,13 @@ export function DeclarationPage() {
               <div className="flex flex-wrap align-items-center gap-2 mb-3">
                 <Message
                   severity={saved ? "success" : "info"}
+                  icon={isLocked && !saved ? "pi pi-lock" : undefined}
                   text={
                     saved
                       ? "Declaración guardada."
-                      : "La declaración de este día ya está guardada. Lo de abajo es el cálculo de ahora; para repetirla, elimina la guardada."
+                      : isLocked
+                        ? "La declaración de este día está guardada y bloqueada: no se puede eliminar ni rehacer. Lo de abajo es el cálculo de ahora."
+                        : "La declaración de este día ya está guardada. Lo de abajo es el cálculo de ahora; para repetirla, elimina la guardada."
                   }
                   className="flex-1"
                 />
@@ -250,7 +265,16 @@ export function DeclarationPage() {
               </div>
             )}
 
-            {adjusted && !isSaved && (
+            {isLocked && !isSaved && (
+              <Message
+                severity="warn"
+                icon="pi pi-lock"
+                className="w-full mb-3"
+                text={`Este día está bloqueado (hasta el ${formatCalendarDay(lock?.lockedUntil ?? declaration.date)}) y no tiene la declaración guardada: ya no se puede guardar.`}
+              />
+            )}
+
+            {adjusted && editable && (
               <div className="flex flex-wrap align-items-center gap-2 mb-3">
                 <Message
                   severity="info"
@@ -271,7 +295,7 @@ export function DeclarationPage() {
 
             <DeclarationSheet declaration={declaration} saleAction={saleAction} />
 
-            {!isSaved && (
+            {editable && (
               <FormField label="Notas" htmlFor="declaration-notes">
                 <InputTextarea
                   id="declaration-notes"
@@ -318,7 +342,7 @@ export function DeclarationPage() {
                 severity="secondary"
                 onClick={() => window.print()}
               />
-              {!isSaved && (
+              {editable && (
                 <Button
                   label="Guardar declaración"
                   icon="pi pi-save"
@@ -329,7 +353,7 @@ export function DeclarationPage() {
             </div>
           </Card>
 
-          {!isSaved && declaration.undeclaredSales.length > 0 && (
+          {editable && declaration.undeclaredSales.length > 0 && (
             <Card
               title="Ventas sin declarar"
               subTitle="Las ventas del día que no se declaran completas. «Añadir» la declara entera como efectivo."
@@ -381,6 +405,9 @@ export function DeclarationPage() {
       )}
 
       <SavedDeclarations
+        officeId={choice.officeId}
+        officeArg={choice.officeArg}
+        lock={lock}
         openId={openSavedId}
         onOpen={setOpenSavedId}
         onClose={() => setOpenSavedId(null)}
