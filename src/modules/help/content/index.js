@@ -17,6 +17,7 @@ import { salesGuides } from "./sales";
 import { inventoryGuides } from "./inventory";
 import { payrollGuides } from "./payroll";
 import { settingsGuides } from "./settings";
+import { declarationGuides } from "./declaration";
 
 export const helpSections = [
   {
@@ -42,6 +43,12 @@ export const helpSections = [
     label: "Nómina",
     icon: "pi pi-wallet",
     guides: payrollGuides,
+  },
+  {
+    key: "declaration",
+    label: "Declaración",
+    icon: "pi pi-file-check",
+    guides: declarationGuides,
   },
   {
     key: "settings",

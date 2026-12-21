@@ -149,6 +149,21 @@ export const routePermissions = {
     requiredRoles: ["SUPER", "PRINCIPAL", "ADMIN", "MANAGER", "SUPERVISOR", "AGENT"],
     title: "Apertura y cierre",
   },
+  "/declaration/days": {
+    permissions: [],
+    requiredRoles: ["SUPER", "PRINCIPAL"],
+    title: "Declaración",
+  },
+  "/declaration/replenishment": {
+    permissions: [],
+    requiredRoles: ["SUPER", "PRINCIPAL"],
+    title: "Reposición",
+  },
+  "/declaration/settings": {
+    permissions: [],
+    requiredRoles: ["SUPER", "PRINCIPAL"],
+    title: "Configuración de la declaración",
+  },
   "/sales/transfer-cards": {
     permissions: [],
     requiredRoles: ["SUPER", "PRINCIPAL", "ADMIN"],

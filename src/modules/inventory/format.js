@@ -25,6 +25,7 @@ export const MOVEMENT_REASON = {
   DELIVERY_RESERVATION: "Reserva para mensajería",
   DELIVERY_CANCELLATION: "Mensajería cancelada",
   DELIVERY_RETURN: "Devolución de mensajería",
+  REPLENISHMENT: "Reposición por declaración",
   // Datos antiguos, de antes de limitar los motivos manuales
   SALE: "Venta",
 };
