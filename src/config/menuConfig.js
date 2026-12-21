@@ -92,6 +92,13 @@ export const menuConfig = [
           routePermissions["/sales/day-reports"]?.requiredRoles || [],
       },
       {
+        label: "Declaración",
+        icon: "pi pi-file-check",
+        path: "/declaration/days",
+        permissions: routePermissions["/declaration/days"]?.permissions || [],
+        requiredRoles: routePermissions["/declaration/days"]?.requiredRoles || [],
+      },
+      {
         label: "Tarjetas para transferencias",
         icon: "pi pi-credit-card",
         path: "/sales/transfer-cards",
@@ -191,6 +198,13 @@ export const menuConfig = [
           routePermissions["/inventory/movements"]?.permissions || [],
         requiredRoles:
           routePermissions["/inventory/movements"]?.requiredRoles || [],
+      },
+      {
+        label: "Reposición",
+        icon: "pi pi-replay",
+        path: "/declaration/replenishment",
+        permissions: routePermissions["/declaration/replenishment"]?.permissions || [],
+        requiredRoles: routePermissions["/declaration/replenishment"]?.requiredRoles || [],
       },
     ],
   },
@@ -307,6 +321,13 @@ export const menuConfig = [
         path: "/configurations",
         permissions: routePermissions["/configurations"]?.permissions || [],
         requiredRoles: routePermissions["/configurations"]?.requiredRoles || [],
+      },
+      {
+        label: "Declaración",
+        icon: "pi pi-percentage",
+        path: "/declaration/settings",
+        permissions: routePermissions["/declaration/settings"]?.permissions || [],
+        requiredRoles: routePermissions["/declaration/settings"]?.requiredRoles || [],
       },
       {
         label: "Correo",
