@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "primereact/button";
 import { Dialog } from "primereact/dialog";
 import { Dropdown } from "primereact/dropdown";
@@ -11,6 +11,56 @@ import { transferCardLabel } from "../../format";
 const METHOD_OPTIONS = Object.entries(PAYMENT_METHOD_LABELS).map(
   ([value, label]) => ({ value, label }),
 );
+
+/**
+ * Importe de un pago.
+ * - Al pinchar en él (o entrar con el tabulador) se vacía para escribir lo que
+ *   entrega el cliente. Si se sale sin escribir nada, vuelve el importe que
+ *   había.
+ * - El importe cambia con cada tecla, así el cambio se calcula mientras se
+ *   escribe, sin salir del campo.
+ */
+function PaymentAmountInput({ value, onChange, autoFocus, ...props }) {
+  // Importe de antes de vaciarlo; null si no se ha vaciado en esta edición
+  const previous = useRef(null);
+  // El foco automático al abrir no vacía: solo pinchar o el tabulador
+  const skipFocus = useRef(!!autoFocus);
+
+  const clear = () => {
+    if (previous.current !== null) return;
+    previous.current = value ?? 0;
+    onChange(null);
+  };
+
+  return (
+    <div
+      className="flex-1"
+      // Antes que el foco: también si ya lo tenía por el foco automático
+      onPointerDownCapture={clear}
+    >
+      <InputNumber
+        {...props}
+        value={value}
+        autoFocus={autoFocus}
+        onFocus={() => {
+          if (skipFocus.current) {
+            skipFocus.current = false;
+            return;
+          }
+          clear();
+        }}
+        onChange={(e) => onChange(e.value)}
+        onBlur={() => {
+          if (value === null && previous.current !== null) {
+            onChange(previous.current);
+          }
+          previous.current = null;
+        }}
+        className="w-full"
+      />
+    </div>
+  );
+}
 
 /**
  * Cobro de la venta: uno o varios pagos, en cualquiera de las monedas en que
@@ -143,16 +193,13 @@ export function PaymentDialog({
           {payments.map((payment, index) => (
             <div key={payment.key} className="flex flex-column gap-2">
               <div className="flex align-items-center gap-2">
-                <InputNumber
+                <PaymentAmountInput
                   value={payment.amount}
-                  onValueChange={(e) =>
-                    update(payment.key, { amount: e.value ?? 0 })
-                  }
+                  onChange={(amount) => update(payment.key, { amount })}
                   mode="decimal"
                   minFractionDigits={2}
                   maxFractionDigits={2}
                   min={0}
-                  className="flex-1"
                   inputClassName="w-full"
                   aria-label={`Importe del pago ${index + 1}`}
                   autoFocus={index === 0}
