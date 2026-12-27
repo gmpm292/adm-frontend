@@ -58,6 +58,9 @@ export const salesGuides = [
         text: "El primer pago viene con el importe exacto, en «Efectivo» y en la moneda de la venta. Cambia el importe, la moneda o la forma de pago («Efectivo», «Tarjeta», «Transferencia», «Otro») si hace falta.",
       },
       {
+        text: "Para cobrar en efectivo con cambio, pincha en el importe: se vacía y escribes lo que entrega el cliente. El «Cambio a devolver» se ve mientras escribes. Si sales sin escribir nada, vuelve el importe que había.",
+      },
+      {
         text: "Para pagar una parte en otra moneda, pulsa «Añadir otro pago»: llega ya con lo que falta. El botón «=» de un pago pone justo lo que falta.",
       },
       {
