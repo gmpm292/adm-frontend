@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLazyQuery, useMutation } from "@apollo/client";
+import { useMutation } from "@apollo/client";
 import { Dialog } from "primereact/dialog";
 import { Button } from "primereact/button";
 import { Message } from "primereact/message";
@@ -8,21 +8,14 @@ import {
   DISABLE_OWN_2FA,
   FINISH_CONFIGURE_2FA,
   GENERATE_2FA_SECRET,
-  VERIFY_2FA,
 } from "../../auth/graphql/queries";
+import {
+  getTwoFactorErrorMessage,
+  isAlreadyConfiguredError,
+} from "../../auth/twoFactorErrors";
 import { FormField, OtpInput, QrPanel } from "../../../components/ui";
 
 const CODE_LENGTH = 6;
-
-const getErrorMessage = (error) => {
-  if (error.networkError) {
-    return "No se pudo conectar con el servidor. Inténtalo de nuevo.";
-  }
-  if (/Invalid 2FA code/i.test(error.message)) {
-    return "El código no es correcto o ya caducó. Escribe el que muestra ahora la aplicación.";
-  }
-  return "No se pudo completar la operación. Inténtalo de nuevo.";
-};
 
 /**
  * Diálogo para activar ("enable") o desactivar ("disable") la verificación
@@ -37,9 +30,6 @@ export function TwoFactorDialog({ mode, visible, onHide, onDone }) {
   const [generateSecret] = useMutation(GENERATE_2FA_SECRET);
   const [finishConfigure] = useMutation(FINISH_CONFIGURE_2FA);
   const [disableOwn] = useMutation(DISABLE_OWN_2FA);
-  const [verifyCode] = useLazyQuery(VERIFY_2FA, {
-    fetchPolicy: "network-only",
-  });
 
   const enabling = mode === "enable";
 
@@ -50,11 +40,17 @@ export function TwoFactorDialog({ mode, visible, onHide, onDone }) {
     setError(null);
     setOtpAuthUrl(null);
 
+    // Mientras no se confirme, el backend devuelve siempre el mismo QR
     if (enabling) {
       generateSecret()
         .then(({ data }) => setOtpAuthUrl(data.generate2faSecret))
-        .catch((err) => setError(err));
+        .catch((err) => {
+          // Ya se activó en un intento anterior: solo falta refrescar
+          if (isAlreadyConfiguredError(err)) onDone(true);
+          else setError(err);
+        });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al abrir
   }, [visible, enabling, generateSecret]);
 
   const handleSubmit = async (event) => {
@@ -64,18 +60,18 @@ export function TwoFactorDialog({ mode, visible, onHide, onDone }) {
 
     try {
       if (enabling) {
+        // Con el mismo código el backend deja la sesión verificada: no hace
+        // falta verificar aparte
         await finishConfigure({ variables: { token2Fa: code } });
-        // La sesión actual pasa a estar verificada, para no pedir el código
-        // otra vez en cuanto se renueve el token
-        const { error: verifyError } = await verifyCode({
-          variables: { token2Fa: code },
-        });
-        if (verifyError) throw verifyError;
       } else {
         await disableOwn({ variables: { token2Fa: code } });
       }
       onDone(enabling);
     } catch (err) {
+      if (enabling && isAlreadyConfiguredError(err)) {
+        onDone(true);
+        return;
+      }
       setError(err);
       setCode("");
     } finally {
@@ -129,7 +125,7 @@ export function TwoFactorDialog({ mode, visible, onHide, onDone }) {
           {error && (
             <Message
               severity="error"
-              text={getErrorMessage(error)}
+              text={getTwoFactorErrorMessage(error)}
               className="w-full mb-4"
             />
           )}
