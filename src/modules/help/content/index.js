@@ -18,6 +18,7 @@ import { inventoryGuides } from "./inventory";
 import { payrollGuides } from "./payroll";
 import { settingsGuides } from "./settings";
 import { declarationGuides } from "./declaration";
+import { taxGuides } from "./taxes";
 
 export const helpSections = [
   {
@@ -49,6 +50,12 @@ export const helpSections = [
     label: "Declaración",
     icon: "pi pi-file-check",
     guides: declarationGuides,
+  },
+  {
+    key: "taxes",
+    label: "Impuestos",
+    icon: "pi pi-calculator",
+    guides: taxGuides,
   },
   {
     key: "settings",

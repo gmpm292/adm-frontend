@@ -123,6 +123,9 @@ export const client = new ApolloClient({
       // Filas de clasificaciones (productos, vendedores, clientes...): su id es
       // el de entidades distintas, así que no sirve para identificarlas en caché
       StatisticsRanking: { keyFields: false },
+      // Referencia de impuestos (tienda, negocio, trabajador, impuesto,
+      // usuario): el mismo tipo para entidades distintas con ids que coinciden
+      TaxNamed: { keyFields: false },
     },
   }),
   defaultOptions: {
