@@ -1,13 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { useLazyQuery, useMutation } from "@apollo/client";
+import { useApolloClient, useLazyQuery, useMutation } from "@apollo/client";
 import { Navigate, useNavigate } from "react-router-dom";
 import { Button } from "primereact/button";
 import { Message } from "primereact/message";
 import {
   FINISH_CONFIGURE_2FA,
   GENERATE_2FA_SECRET,
+  GET_PROFILE,
   VERIFY_2FA,
 } from "../graphql/queries";
+import {
+  getTwoFactorErrorMessage,
+  isAlreadyConfiguredError,
+} from "../twoFactorErrors";
 import { getTwoFactorStep, useAuthContext } from "../components/AuthContext";
 import {
   AuthLayout,
@@ -19,23 +24,14 @@ import {
 
 const CODE_LENGTH = 6;
 
-const getErrorMessage = (error) => {
-  if (error.networkError) {
-    return "No se pudo conectar con el servidor. Inténtalo de nuevo.";
-  }
-  if (/Invalid 2FA code/i.test(error.message)) {
-    return "El código no es correcto o ya caducó. Escribe el que muestra ahora la aplicación.";
-  }
-  return "No se pudo verificar el código. Inténtalo de nuevo.";
-};
-
 /**
  * Segundo paso del login para cuentas con 2FA.
  * - "verify": la cuenta ya tiene la aplicación emparejada y solo pide el código.
  * - "setup": la cuenta exige 2FA pero aún no está emparejada; muestra el QR.
  */
 export function TwoFactorPage() {
-  const step = getTwoFactorStep();
+  const client = useApolloClient();
+  const [step, setStep] = useState(getTwoFactorStep);
   const navigate = useNavigate();
   const { completeLogin, logout } = useAuthContext();
   const [code, setCode] = useState("");
@@ -56,8 +52,18 @@ export function TwoFactorPage() {
 
     generateSecret()
       .then(({ data }) => setOtpAuthUrl(data.generate2faSecret))
-      .catch((err) => setError(err));
+      .catch((err) => {
+        // Ya se emparejó en un intento anterior: basta con el código
+        if (isAlreadyConfiguredError(err)) switchToVerify();
+        else setError(err);
+      });
   }, [step, generateSecret]);
+
+  function switchToVerify() {
+    sessionStorage.setItem("twoFactorStep", "verify");
+    setStep("verify");
+    setError(null);
+  }
 
   if (!step) {
     return <Navigate to="/login" replace />;
@@ -69,19 +75,31 @@ export function TwoFactorPage() {
     setError(null);
 
     try {
+      let profile;
       if (step === "setup") {
+        // Con el mismo código el backend deja la sesión verificada
         await finishConfigure({ variables: { token2Fa: code } });
+        const { data } = await client.query({
+          query: GET_PROFILE,
+          fetchPolicy: "network-only",
+        });
+        profile = data.profile;
+      } else {
+        const { data, error: verifyError } = await verifyCode({
+          variables: { token2Fa: code },
+        });
+        if (verifyError) throw verifyError;
+        profile = data.verify2FA.profile;
       }
 
-      const { data, error: verifyError } = await verifyCode({
-        variables: { token2Fa: code },
-      });
-      if (verifyError) throw verifyError;
-
-      completeLogin(data.verify2FA.profile);
+      completeLogin(profile);
       navigate("/statistics/analytics", { replace: true });
     } catch (err) {
-      setError(err);
+      if (step === "setup" && isAlreadyConfiguredError(err)) {
+        switchToVerify();
+      } else {
+        setError(err);
+      }
       setCode("");
     } finally {
       setSubmitting(false);
@@ -131,7 +149,10 @@ export function TwoFactorPage() {
         {error && (
           <Message
             severity="error"
-            text={getErrorMessage(error)}
+            text={getTwoFactorErrorMessage(
+              error,
+              "No se pudo verificar el código. Inténtalo de nuevo.",
+            )}
             className="w-full mb-4"
           />
         )}
