@@ -164,6 +164,16 @@ export const routePermissions = {
     requiredRoles: ["SUPER", "PRINCIPAL"],
     title: "Configuración de la declaración",
   },
+  "/taxes/calculation": {
+    permissions: [],
+    requiredRoles: ["SUPER", "PRINCIPAL"],
+    title: "Impuestos",
+  },
+  "/taxes/settings": {
+    permissions: [],
+    requiredRoles: ["SUPER", "PRINCIPAL"],
+    title: "Configuración de impuestos",
+  },
   "/sales/transfer-cards": {
     permissions: [],
     requiredRoles: ["SUPER", "PRINCIPAL", "ADMIN"],

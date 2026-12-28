@@ -99,6 +99,13 @@ export const menuConfig = [
         requiredRoles: routePermissions["/declaration/days"]?.requiredRoles || [],
       },
       {
+        label: "Impuestos",
+        icon: "pi pi-calculator",
+        path: "/taxes/calculation",
+        permissions: routePermissions["/taxes/calculation"]?.permissions || [],
+        requiredRoles: routePermissions["/taxes/calculation"]?.requiredRoles || [],
+      },
+      {
         label: "Tarjetas para transferencias",
         icon: "pi pi-credit-card",
         path: "/sales/transfer-cards",
@@ -328,6 +335,13 @@ export const menuConfig = [
         path: "/declaration/settings",
         permissions: routePermissions["/declaration/settings"]?.permissions || [],
         requiredRoles: routePermissions["/declaration/settings"]?.requiredRoles || [],
+      },
+      {
+        label: "Impuestos",
+        icon: "pi pi-calculator",
+        path: "/taxes/settings",
+        permissions: routePermissions["/taxes/settings"]?.permissions || [],
+        requiredRoles: routePermissions["/taxes/settings"]?.requiredRoles || [],
       },
       {
         label: "Correo",

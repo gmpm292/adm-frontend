@@ -27,6 +27,7 @@ import { InventoryModule } from "./modules/inventory";
 import { PayrollModule } from "./modules/payroll";
 import { SalesModule } from "./modules/sales";
 import { DeclarationModule } from "./modules/declaration";
+import { TaxModule } from "./modules/tax";
 import { UserCreateFirstPage } from "./modules/user/pages/UserCreateFirstPage";
 import { ChangePasswordPage } from "./modules/user/pages/ChangePasswordPage";
 import { ConfigListPage } from "./modules/config/pages/ConfigListPage";
@@ -125,6 +126,10 @@ function App() {
                 <Route
                   path="/declaration/*"
                   element={<DeclarationModule />}
+                />
+                <Route
+                  path="/taxes/*"
+                  element={<TaxModule />}
                 />
                 <Route
                   path="/system/email"
