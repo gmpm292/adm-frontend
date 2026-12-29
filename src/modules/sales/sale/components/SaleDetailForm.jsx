@@ -10,17 +10,21 @@ import { InfoRow, NoData } from "../../../../components/ui";
 import { getErrorMessage } from "../../../../utils/errors";
 import { PRINT_ERROR, useSaleReceipt } from "../useSaleReceipt";
 import {
-  PAYMENT_METHOD_LABELS,
   SALE_DETAIL_STATUS,
   SALE_STATUS,
   formatDateTime,
   formatMoney,
   isPaid,
+  paymentMethodText,
   saleLabel,
   workerName,
 } from "../../format";
 import { GET_SALE_BY_ID, REFUND_SALE } from "../graphql/queries";
 import { useSalesRoles } from "../../useSalesRoles";
+
+/** "1.000,00 CUP Transferencia · •••• 4444 (Ana)" */
+const paymentLine = (payment) =>
+  `${formatMoney(payment.amount, payment.currency)} ${paymentMethodText(payment)}`;
 
 /**
  * Ficha de una venta: quién la hizo, a quién, cómo se cobró y sus productos.
@@ -136,12 +140,44 @@ export function SaleDetailForm({ saleId, onHide, onChanged }) {
                 key={index}
                 icon="pi pi-wallet"
                 label="Pago recibido"
-                detail={PAYMENT_METHOD_LABELS[payment.paymentMethod]}
+                detail={paymentMethodText(payment)}
               >
                 {formatMoney(payment.amount, payment.currency)}
               </InfoRow>
             ))}
           </ul>
+
+          {sale.paymentCorrections?.length > 0 && (
+            <>
+              <h3 className="text-base font-semibold text-900 mt-4 mb-2">
+                Correcciones del cobro
+              </h3>
+              <div className="flex flex-column gap-3">
+                {[...sale.paymentCorrections].reverse().map((item) => (
+                  <div
+                    key={item.at}
+                    className="flex flex-column gap-1 p-3 border-round surface-50 text-sm"
+                  >
+                    <span className="flex align-items-center gap-2 font-medium text-900">
+                      <i className="pi pi-history" aria-hidden />
+                      {formatDateTime(item.at)} · {item.by?.name ?? "—"}
+                    </span>
+                    <span className="text-color-secondary">{item.reason}</span>
+                    <span>
+                      <span className="text-color-secondary">Antes: </span>
+                      <span className="line-through">
+                        {(item.before ?? []).map(paymentLine).join(" + ")}
+                      </span>
+                    </span>
+                    <span>
+                      <span className="text-color-secondary">Después: </span>
+                      {(item.after ?? []).map(paymentLine).join(" + ")}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
 
           <h3 className="text-base font-semibold text-900 mt-4 mb-2">
             Productos

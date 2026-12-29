@@ -1,5 +1,7 @@
 /** Textos y formatos compartidos por las pantallas de ventas */
 
+import { PAYMENT_METHOD_LABELS } from "../statistics/format";
+
 export { SALE_STATUS, PAYMENT_METHOD_LABELS, formatMoney } from "../statistics/format";
 
 export const SALE_DETAIL_STATUS = {
@@ -13,6 +15,12 @@ export const SALE_DETAIL_STATUS = {
 export const formatCardNumber = (number) =>
   (number ?? "").replace(/(\d{4})(?=\d)/g, "$1 ");
 
+/** Últimos cuatro dígitos de una tarjeta: "•••• 4444" */
+export const lastDigits = (number) => {
+  const digits = (number ?? "").replace(/\D/g, "");
+  return digits ? `•••• ${digits.slice(-4)}` : "";
+};
+
 /** "BANDEC · Ana Pérez · 9204 0699 9123 4567" */
 export const transferCardLabel = (card) =>
   card
@@ -20,6 +28,19 @@ export const transferCardLabel = (card) =>
         .filter(Boolean)
         .join(" · ")
     : "";
+
+/** "Transferencia · •••• 4444 (Ana Pérez) · Nº 12345" */
+export const paymentMethodText = (payment) => {
+  const card = payment.paymentDetails?.transferCard;
+  const reference = payment.paymentDetails?.reference;
+  return [
+    PAYMENT_METHOD_LABELS[payment.paymentMethod] ?? payment.paymentMethod,
+    card && `${lastDigits(card.number)} (${card.holder})`,
+    reference && `Nº ${reference}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+};
 
 /** Ventas ya cobradas: se pueden devolver, no cancelar ni eliminar */
 export const isPaid = (sale) =>

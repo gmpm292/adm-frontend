@@ -138,3 +138,12 @@ export const REMOVE_DAY_REPORTS = gql`
     }
   }
 `;
+
+export const REFRESH_DAY_REPORT_SUMMARY = gql`
+  mutation RefreshDayReportSummary($id: Int!) {
+    refreshDayReportSummary(id: $id) {
+      id
+      updatedAt
+    }
+  }
+`;

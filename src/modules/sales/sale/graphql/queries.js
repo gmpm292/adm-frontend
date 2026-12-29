@@ -75,6 +75,7 @@ export const GET_SALE_BY_ID = gql`
     sale(id: $id) {
       ${SALE_FIELDS}
       ${SALE_LINES}
+      paymentCorrections
       business {
         id
         name
@@ -163,6 +164,40 @@ export const VALIDATE_SALE_PAYMENTS = gql`
       totals {
         currency
         total
+      }
+    }
+  }
+`;
+
+const SALE_CORRECTION_STATUS = `
+  saleId
+  date
+  officeId
+  correctable
+  reason
+  lockedUntil
+  declarationId
+  closingReportId
+`;
+
+export const GET_SALE_CORRECTION_STATUS = gql`
+  query SaleCorrectionStatus($saleId: Int!) {
+    saleCorrectionStatus(saleId: $saleId) {
+      ${SALE_CORRECTION_STATUS}
+    }
+  }
+`;
+
+export const CORRECT_SALE_PAYMENTS = gql`
+  mutation CorrectSalePayments($input: CorrectSalePaymentsInput!) {
+    correctSalePayments(input: $input) {
+      sale {
+        id
+        payments
+        paymentCorrections
+      }
+      status {
+        ${SALE_CORRECTION_STATUS}
       }
     }
   }
