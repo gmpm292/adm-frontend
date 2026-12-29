@@ -3,10 +3,14 @@ import { Button } from "primereact/button";
 import { Dialog } from "primereact/dialog";
 import { Dropdown } from "primereact/dropdown";
 import { InputNumber } from "primereact/inputnumber";
+import { InputText } from "primereact/inputtext";
 import { Message } from "primereact/message";
 import { PAYMENT_METHOD_LABELS, formatMoney } from "../../../statistics/format";
 import { amountToComplete, settle } from "../saleCart";
-import { transferCardLabel } from "../../format";
+import {
+  PaymentSummary,
+  TransferCardPicker,
+} from "../../components/TransferCardPicker";
 
 const METHOD_OPTIONS = Object.entries(PAYMENT_METHOD_LABELS).map(
   ([value, label]) => ({ value, label }),
@@ -95,10 +99,8 @@ export function PaymentDialog({
     (payment) =>
       payment.paymentMethod === "TRANSFER" && !payment.transferCardId,
   );
-  const cardOptions = transferCards.map((card) => ({
-    value: card.id,
-    label: `${transferCardLabel(card)}${card.isFiscalAccount ? " (fiscal)" : ""}`,
-  }));
+  const cardOf = (payment) =>
+    transferCards.find((card) => card.id === payment.transferCardId);
 
   // With a single card there is nothing to choose.
   const setMethod = (key, paymentMethod) =>
@@ -151,11 +153,20 @@ export function PaymentDialog({
     if (pending > 0 || received.length === 0 || missingCard) return;
     onConfirm(
       received.map(
-        ({ amount, currency: code, paymentMethod, transferCardId }) => ({
+        ({
           amount,
           currency: code,
           paymentMethod,
-          ...(paymentMethod === "TRANSFER" && { transferCardId }),
+          transferCardId,
+          reference,
+        }) => ({
+          amount,
+          currency: code,
+          paymentMethod,
+          ...(paymentMethod === "TRANSFER" && {
+            transferCardId,
+            ...(reference?.trim() && { reference: reference.trim() }),
+          }),
         }),
       ),
       change,
@@ -248,19 +259,27 @@ export function PaymentDialog({
                 )}
               </div>
               {payment.paymentMethod === "TRANSFER" && (
-                <Dropdown
-                  value={payment.transferCardId}
-                  options={cardOptions}
-                  onChange={(e) =>
-                    update(payment.key, { transferCardId: e.value })
-                  }
-                  placeholder="Elige la tarjeta a la que transfiere"
-                  emptyMessage="No hay tarjetas para transferencias en esta tienda"
-                  invalid={payment.amount > 0 && !payment.transferCardId}
-                  filter={cardOptions.length > 8}
-                  className="w-full"
-                  aria-label={`Tarjeta del pago ${index + 1}`}
-                />
+                <div className="flex flex-column gap-2">
+                  <TransferCardPicker
+                    cards={transferCards}
+                    value={payment.transferCardId}
+                    onChange={(transferCardId) =>
+                      update(payment.key, { transferCardId })
+                    }
+                    invalid={payment.amount > 0 && !payment.transferCardId}
+                    label={`Tarjeta del pago ${index + 1}`}
+                  />
+                  <InputText
+                    value={payment.reference ?? ""}
+                    onChange={(e) =>
+                      update(payment.key, { reference: e.target.value })
+                    }
+                    maxLength={100}
+                    placeholder="Nº de la transferencia (opcional)"
+                    aria-label={`Nº de la transferencia del pago ${index + 1}`}
+                    className="w-full"
+                  />
+                </div>
               )}
             </div>
           ))}
@@ -295,6 +314,8 @@ export function PaymentDialog({
             {formatMoney(pending > 0 ? pending : change, currency)}
           </span>
         </div>
+
+        <PaymentSummary payments={payments} cardOf={cardOf} />
 
         {missingCard && (
           <Message

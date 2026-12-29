@@ -72,9 +72,52 @@ export const salesGuides = [
       "Solo se ofrecen las monedas que aceptan todos los productos del carrito.",
       "El cambio se calcula en la moneda de la venta.",
       "Si sale «No hay tasa de cambio configurada», falta la tasa de esa moneda en Nomencladores › Monedas.",
-      "Un pago por «Transferencia» pide la tarjeta a la que transfiere el cliente; si la tienda solo tiene una, ya viene elegida. El listado de ventas muestra en «Pagos» a qué tarjeta fue cada transferencia.",
+      "Un pago por «Transferencia» pide la tarjeta a la que transfiere el cliente: cada tarjeta es un botón con sus últimos cuatro dígitos y el titular; si la tienda solo tiene una, ya viene elegida. Debajo se puede anotar el «Nº de la transferencia» que sale en la confirmación del cliente, para buscarla en el cierre.",
+      "Antes de «Confirmar cobro» se ve un resumen de cada pago, con su color: verde el efectivo, azul la transferencia con su tarjeta. Revísalo antes de confirmar.",
+      "Si después se ve que la forma de pago o la tarjeta no era la correcta, se corrige con «Corregir cobro» en Ventas › Ventas.",
     ],
-    related: ["venta-integrada", "borradores", "tarjetas-transferencia"],
+    related: [
+      "venta-integrada",
+      "borradores",
+      "tarjetas-transferencia",
+      "corregir-cobro",
+    ],
+  },
+  {
+    id: "corregir-cobro",
+    title: "Corregir el cobro de una venta",
+    summary:
+      "Cambiar la forma de pago, la tarjeta o el nº de la transferencia de una venta ya cobrada, por ejemplo una transferencia marcada como efectivo o que fue a otra tarjeta.",
+    routes: ["/sales/sales"],
+    before: [
+      "Lo hacen Super, Principal y Administrador.",
+      "No se puede en un día con las declaraciones bloqueadas (Ventas › Declaración).",
+    ],
+    steps: [
+      {
+        text: "En Ventas › Ventas pulsa «Corregir cobro» en la venta.",
+        path: "/sales/sales",
+      },
+      {
+        text: "Cambia la forma de pago y, en las transferencias, pulsa la tarjeta correcta y anota el «Nº de la transferencia» si lo tienes.",
+      },
+      {
+        text: "Si el cliente pagó una parte en efectivo y otra por transferencia, pulsa «Dividir en otro pago» y reparte el importe. Los pagos tienen que sumar lo mismo que se cobró.",
+      },
+      {
+        text: "Escribe el «Motivo» y pulsa «Guardar corrección».",
+      },
+      {
+        text: "Si ese día ya tenía guardado el cierre o la declaración, pulsa «Actualizar el cierre» y «Rehacer desde el…» para que tengan en cuenta la corrección.",
+      },
+    ],
+    notes: [
+      "El total de la venta, sus productos y el cambio no cambian.",
+      "Cada corrección queda en la ficha de la venta («Correcciones del cobro»): quién la hizo, cuándo, el motivo y los pagos antes y después.",
+      "Rehacer la declaración rehace también los días siguientes que estén guardados, y solo lo pueden hacer Super y Principal.",
+      "Una tarjeta que ya no está activa se puede mantener en la corrección si la venta ya la tenía, pero no se puede elegir para una transferencia nueva.",
+    ],
+    related: ["cobro-varias-monedas", "apertura-cierre", "declaracion-dia"],
   },
   {
     id: "borradores",

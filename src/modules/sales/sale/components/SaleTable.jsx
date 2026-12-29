@@ -26,6 +26,7 @@ import {
   RESTORE_SALES,
 } from "../graphql/queries";
 import { MakeSaleComponent } from "./MakeSaleComponent";
+import { CorrectPaymentsDialog } from "./CorrectPaymentsDialog";
 import { SaleDetailForm } from "./SaleDetailForm";
 import { SaleEditForm } from "./SaleEditForm";
 import { useSalesRoles } from "../../useSalesRoles";
@@ -146,6 +147,11 @@ const paymentsColumn = {
                   {card.isFiscalAccount ? " (fiscal)" : ""}
                 </small>
               )}
+              {payment.paymentDetails?.reference && (
+                <small className="text-color-secondary">
+                  Nº {payment.paymentDetails.reference}
+                </small>
+              )}
             </span>
           );
         })}
@@ -199,15 +205,20 @@ const DELIVERY_COLUMNS = [
 export function SaleTable({ deliveryOnly = false }) {
   const toast = useRef(null);
   const navigate = useNavigate();
-  const { canRefund, canAddProduct, canDeleteSale, canRestoreSale } =
-    useSalesRoles();
+  const {
+    canRefund,
+    canAddProduct,
+    canDeleteSale,
+    canRestoreSale,
+    canCorrectPayments,
+  } = useSalesRoles();
   const [getSales, { loading, data, error }] = useLazyQuery(GET_SALES, {
     fetchPolicy: "network-only",
   });
   const [deleteSales] = useMutation(DELETE_SALES);
   const [restoreSales] = useMutation(RESTORE_SALES);
   const [cancelSale] = useMutation(CANCEL_SALE);
-  // { mode: "view" | "edit" | "charge", sale }
+  // { mode: "view" | "edit" | "charge" | "correct", sale }
   const [dialog, setDialog] = useState(null);
   const [view, setView] = useState(null);
   const [printingId, setPrintingId] = useState(null);
@@ -391,6 +402,14 @@ export function SaleTable({ deliveryOnly = false }) {
             tooltip: isDraft ? "Cliente y mensajería" : "Mensajería",
             onClick: () => setDialog({ mode: "edit", sale: row }),
           })}
+        {paid &&
+          canCorrectPayments &&
+          action({
+            icon: "pi pi-file-edit",
+            severity: "warning",
+            tooltip: "Corregir cobro (forma de pago o tarjeta)",
+            onClick: () => setDialog({ mode: "correct", sale: row }),
+          })}
         {isDraft &&
           canAddProduct &&
           action({
@@ -485,6 +504,13 @@ export function SaleTable({ deliveryOnly = false }) {
             handleRefresh();
             notify("success", `${saleLabel(saved)} actualizada`);
           }}
+        />
+      )}
+      {dialog?.mode === "correct" && (
+        <CorrectPaymentsDialog
+          saleId={dialog.sale.id}
+          onHide={() => setDialog(null)}
+          onCorrected={handleRefresh}
         />
       )}
       {dialog?.mode === "charge" && (

@@ -403,3 +403,107 @@
 .pos-receipt__list li:last-child {
   border-bottom: 0;
 }
+
+/* Tarjetas para transferencias, como botones (cobro y corrección) */
+.card-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-2);
+}
+
+.card-picker--invalid .card-picker__item {
+  border-color: var(--danger-500);
+}
+
+.card-picker__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--surface-300);
+  border-radius: var(--radius-md);
+  background: var(--surface-0);
+  color: var(--text-color);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.card-picker__item:hover {
+  border-color: var(--primary-400);
+}
+
+.card-picker__item:focus-visible {
+  outline: 2px solid var(--primary-400);
+  outline-offset: 2px;
+}
+
+.card-picker__item--selected,
+.card-picker--invalid .card-picker__item--selected {
+  border: 2px solid var(--primary-600);
+  background: var(--primary-50);
+  padding: calc(var(--space-3) - 1px);
+}
+
+.card-picker__digits {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-color-strong);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.04em;
+}
+
+.card-picker__digits .pi {
+  color: var(--primary-600);
+}
+
+.card-picker__holder {
+  font-weight: var(--font-weight-medium);
+}
+
+.card-picker__bank {
+  color: var(--text-color-secondary);
+  font-size: var(--font-size-sm);
+}
+
+/* Resumen del cobro antes de confirmar */
+.payment-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.payment-summary__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-50);
+  color: var(--text-color-strong);
+}
+
+.payment-summary__item--cash {
+  background: var(--success-50);
+  color: var(--success-700);
+}
+
+.payment-summary__item--transfer {
+  background: var(--info-50);
+  color: var(--info-700);
+}
+
+.payment-summary__method {
+  font-weight: var(--font-weight-semibold);
+}
+
+.payment-summary__amount {
+  font-weight: var(--font-weight-bold);
+}
