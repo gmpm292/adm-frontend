@@ -202,12 +202,20 @@ export function SalePointPage() {
   const handleAdd = (product) =>
     dispatch({ type: "add", productId: product.id, stock: product.stock });
 
-  const handleConfirmPayment = async (payments, change) => {
+  const handleConfirmPayment = async (payments, change, backdate = null) => {
     setPaymentError(null);
     try {
       const { data: result } = await checkout({
         variables: {
-          sale: { ...buildSaleInput(), payments, baseCurrency: saleCurrency },
+          sale: {
+            ...buildSaleInput(),
+            payments,
+            baseCurrency: saleCurrency,
+            // Día anterior elegido en el cobro (solo SUPER/PRINCIPAL/ADMIN)
+            ...(catalog.canChooseDate && backdate?.date
+              ? { customDate: backdate.date }
+              : {}),
+          },
         },
       });
       const sellerName = catalog.workers.find(
@@ -219,6 +227,19 @@ export function SalePointPage() {
       setReceipt({ sale: result.createSale, change, sellerName });
       resetCart();
       refetchCatalog();
+
+      const savedDocs = [
+        backdate?.status?.declarationId ? "la declaración" : null,
+        backdate?.status?.closingReportId ? "el cierre del día" : null,
+      ].filter(Boolean);
+      if (backdate?.date && savedDocs.length > 0) {
+        toast.current?.show({
+          severity: "warn",
+          summary: `Venta registrada el ${backdate.date}`,
+          detail: `Ese día ya tiene guardados ${savedDocs.join(" y ")}. Vuelve a generarlos para que incluyan esta venta.`,
+          life: 10000,
+        });
+      }
     } catch (error) {
       setPaymentError(getErrorMessage(error));
       // Lo más probable es que otro vendedor se llevara el producto
@@ -419,6 +440,8 @@ export function SalePointPage() {
           totals={totals}
           currency={saleCurrency}
           transferCards={catalog?.transferCards ?? []}
+          officeId={office?.id}
+          canChooseDate={catalog?.canChooseDate ?? false}
           loading={saving}
           error={paymentError}
           onHide={() => setPaying(false)}

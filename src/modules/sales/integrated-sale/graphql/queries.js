@@ -55,6 +55,25 @@ export const GET_SALE_CATALOG = gql`
       }
       currentWorkerId
       canChooseSeller
+      canChooseDate
+    }
+  }
+`;
+
+// Si un día admite ventas con fecha anterior en esta tienda, y qué hay que
+// rehacer después (declaración o cierre ya guardados)
+export const SALE_BACKDATE_STATUS = gql`
+  query SaleBackdateStatus($officeId: Int!, $date: String!) {
+    saleBackdateStatus(officeId: $officeId, date: $date) {
+      date
+      officeId
+      allowed
+      reason
+      payrollPeriodId
+      payrollPeriodName
+      lockedUntil
+      declarationId
+      closingReportId
     }
   }
 `;
