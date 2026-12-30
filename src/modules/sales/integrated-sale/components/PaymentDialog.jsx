@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
+import { useQuery } from "@apollo/client";
 import { Button } from "primereact/button";
+import { Calendar } from "primereact/calendar";
 import { Dialog } from "primereact/dialog";
 import { Dropdown } from "primereact/dropdown";
 import { InputNumber } from "primereact/inputnumber";
@@ -7,6 +9,7 @@ import { InputText } from "primereact/inputtext";
 import { Message } from "primereact/message";
 import { PAYMENT_METHOD_LABELS, formatMoney } from "../../../statistics/format";
 import { amountToComplete, settle } from "../saleCart";
+import { SALE_BACKDATE_STATUS } from "../graphql/queries";
 import {
   PaymentSummary,
   TransferCardPicker,
@@ -15,6 +18,19 @@ import {
 const METHOD_OPTIONS = Object.entries(PAYMENT_METHOD_LABELS).map(
   ([value, label]) => ({ value, label }),
 );
+
+/** Día YYYY-MM-DD del calendario local, sin pasar por UTC (evita correrlo) */
+const toCalendarDay = (date) => {
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+};
+
+const yesterday = () => {
+  const date = new Date();
+  date.setDate(date.getDate() - 1);
+  date.setHours(23, 59, 59, 999);
+  return date;
+};
 
 /**
  * Importe de un pago.
@@ -71,11 +87,17 @@ function PaymentAmountInput({ value, onChange, autoFocus, ...props }) {
  * puede cobrarse completa. Muestra al momento lo que falta o el cambio.
  * A transfer payment needs one of `transferCards`: the card the customer
  * sends the money to.
+ *
+ * Con `canChooseDate` (SUPER, PRINCIPAL y ADMIN) se puede cobrar con fecha
+ * anterior: el backend comprueba que el día la admite y qué documentos
+ * guardados de ese día habrá que rehacer.
  */
 export function PaymentDialog({
   totals,
   currency,
   transferCards = [],
+  officeId,
+  canChooseDate = false,
   loading,
   error,
   onHide,
@@ -87,6 +109,26 @@ export function PaymentDialog({
   const [payments, setPayments] = useState(() => [
     { key: 1, amount: totalOf(currency), currency, paymentMethod: "CASH" },
   ]);
+  // Día anterior elegido para la venta; null: se cobra con la fecha actual
+  const [saleDay, setSaleDay] = useState(null);
+  const customDate = saleDay ? toCalendarDay(saleDay) : null;
+
+  const { data: backdateData, loading: checkingBackdate } = useQuery(
+    SALE_BACKDATE_STATUS,
+    {
+      variables: { officeId, date: customDate },
+      skip: !canChooseDate || !customDate || !officeId,
+      fetchPolicy: "network-only",
+    },
+  );
+  const backdate = customDate ? backdateData?.saleBackdateStatus : null;
+  // Con fecha elegida no se cobra hasta saber que el día la admite
+  const backdateBlocked =
+    !!customDate && (checkingBackdate || !backdate?.allowed);
+  const savedDocs = [
+    backdate?.declarationId ? "la declaración" : null,
+    backdate?.closingReportId ? "el cierre del día" : null,
+  ].filter(Boolean);
 
   const currencyOptions = totals.map((t) => ({
     label: t.currency,
@@ -150,7 +192,13 @@ export function PaymentDialog({
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    if (pending > 0 || received.length === 0 || missingCard) return;
+    if (
+      pending > 0 ||
+      received.length === 0 ||
+      missingCard ||
+      backdateBlocked
+    )
+      return;
     onConfirm(
       received.map(
         ({
@@ -170,6 +218,7 @@ export function PaymentDialog({
         }),
       ),
       change,
+      backdate?.allowed ? { date: customDate, status: backdate } : null,
     );
   };
 
@@ -199,6 +248,65 @@ export function PaymentDialog({
             </div>
           )}
         </div>
+
+        {canChooseDate && (
+          <div className="flex flex-column gap-2">
+            <label htmlFor="sale-custom-date" className="font-medium">
+              Fecha de la venta (opcional)
+            </label>
+            <div className="flex align-items-center gap-2">
+              <Calendar
+                inputId="sale-custom-date"
+                value={saleDay}
+                onChange={(e) => setSaleDay(e.value ?? null)}
+                maxDate={yesterday()}
+                dateFormat="dd/mm/yy"
+                placeholder="Hoy"
+                showIcon
+                disabled={loading}
+                className="w-full"
+              />
+              {saleDay && (
+                <Button
+                  type="button"
+                  icon="pi pi-times"
+                  text
+                  rounded
+                  severity="secondary"
+                  aria-label="Cobrar con la fecha de hoy"
+                  tooltip="Cobrar con la fecha de hoy"
+                  tooltipOptions={{ position: "top" }}
+                  onClick={() => setSaleDay(null)}
+                />
+              )}
+            </div>
+            {customDate && (
+              <small className="text-color-secondary">
+                La venta quedará registrada el {customDate.split("-").reverse().join("/")} a
+                las 12:00 (horario del negocio).
+              </small>
+            )}
+            {checkingBackdate && (
+              <small className="text-color-secondary">
+                Comprobando si ese día admite ventas...
+              </small>
+            )}
+            {backdate && !backdate.allowed && (
+              <Message
+                severity="error"
+                text={backdate.reason}
+                className="w-full"
+              />
+            )}
+            {backdate?.allowed && savedDocs.length > 0 && (
+              <Message
+                severity="warn"
+                text={`Ese día ya tiene guardados ${savedDocs.join(" y ")}, que no se actualizan solos. Después de cobrar, vuelve a generarlos para que incluyan esta venta.`}
+                className="w-full"
+              />
+            )}
+          </div>
+        )}
 
         <div className="flex flex-column gap-2">
           {payments.map((payment, index) => (
@@ -343,7 +451,12 @@ export function PaymentDialog({
             label="Confirmar cobro"
             icon="pi pi-check"
             loading={loading}
-            disabled={pending > 0 || received.length === 0 || missingCard}
+            disabled={
+              pending > 0 ||
+              received.length === 0 ||
+              missingCard ||
+              backdateBlocked
+            }
           />
         </div>
       </form>
