@@ -85,6 +85,7 @@ const DECLARATION_FIELDS = `
   dayTarget
   carry
   target
+  participatesInCompensation
   declaredAmount
   fiscalAmount
   cashAmount
@@ -182,6 +183,7 @@ export const GET_DECLARATIONS = gql`
         percentage
         totalSales
         target
+        participatesInCompensation
         declaredAmount
         fiscalAmount
         isAutomatic

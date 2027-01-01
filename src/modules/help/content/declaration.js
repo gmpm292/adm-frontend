@@ -58,6 +58,9 @@ export const declarationGuides = [
         text: "Revisa los avisos: por ejemplo, si las transferencias a tarjetas fiscales pasan del porcentaje.",
       },
       {
+        text: "Si ese día no debe compensar con los demás, desactiva «Compensación entre días». Está activada por defecto.",
+      },
+      {
         text: "Debajo van las ventas declaradas con sus productos. Para ajustar a mano, «Añadir» una venta en «Ventas sin declarar» o «No usar» una venta de efectivo elegida para llegar al objetivo.",
       },
       {
@@ -69,9 +72,10 @@ export const declarationGuides = [
       "Si una venta a tarjeta fiscal lleva productos que no participan, se cambian por productos de otras ventas en efectivo con el menor sobrante posible; lo que pasa de la transferencia se declara como efectivo de esa venta.",
       "Las ventas en otras monedas se pasan a CUP con la tasa de cambio que tenía la moneda al terminar el día.",
       "Si un día se declara de más o de menos, los días siguientes del mismo mes se ajustan para compensar.",
-      "Si no se guarda, el sistema guarda la declaración sola después de las 12 de la noche con la nota «Declaración guardada automáticamente».",
+      "Al desactivar «Compensación entre días», ese día no recibe saldo de los anteriores ni transfiere su diferencia a los siguientes. Sirve para aislar días con muchas transferencias fiscales; la declaración y la reposición se conservan.",
+      "Si no se guarda, el sistema guarda la declaración sola después de las 12 de la noche con la nota «Declaración guardada automáticamente» y participando en la compensación.",
       "Una declaración guardada es una copia: para repetirla, elimínala desde «Declaraciones guardadas».",
-      "Para recalcular varios días con la configuración actual, pulsa «Rehacer desde un día…» en «Declaraciones guardadas» y elige el primer día. Se eliminan y se vuelven a guardar en orden todas las guardadas desde ese día, conservando las ventas añadidas o quitadas a mano y las notas. Al final se ve lo declarado antes y ahora.",
+      "Para recalcular varios días con la configuración actual, pulsa «Rehacer desde un día…» en «Declaraciones guardadas» y elige el primer día. Se eliminan y se vuelven a guardar en orden todas las guardadas desde ese día, conservando las ventas añadidas o quitadas a mano, la participación en la compensación y las notas. Al final se ve lo declarado antes y ahora.",
       "Los días bloqueados (con un candado) no se pueden guardar, eliminar ni rehacer.",
     ],
     related: [

@@ -139,7 +139,8 @@ export function RedoDeclarationsDialog({
             vuelven a guardar, de la más antigua a la más reciente, con la
             configuración actual: porcentaje, tarjetas fiscales e inventarios.
             Así cada día compensa con los anteriores ya rehechos. Se conservan
-            las ventas añadidas o quitadas a mano y las notas.
+            las ventas añadidas o quitadas a mano, la participación en la
+            compensación y las notas.
           </p>
           <FormField label="Rehacer desde el día" htmlFor="redo-from">
             <Calendar

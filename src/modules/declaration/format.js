@@ -86,6 +86,10 @@ export function declarationSheets(declaration) {
     ["Porcentaje a declarar", `${declaration.percentage} %`],
     ["Ventas del día", declaration.totalSales],
     ["Objetivo del día", declaration.dayTarget],
+    [
+      "Participa en la compensación",
+      declaration.participatesInCompensation === false ? "No" : "Sí",
+    ],
     ["Compensación de días anteriores", -declaration.carry],
     ["Objetivo", declaration.target],
     ["Declarado", declaration.declaredAmount],
