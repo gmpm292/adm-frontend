@@ -226,6 +226,14 @@ export function DeclarationSheet({ declaration, saleAction }) {
         />
       ))}
 
+      {declaration.participatesInCompensation === false && (
+        <Message
+          severity="info"
+          text="Este día no participa en la compensación: no recibe saldo de días anteriores ni transfiere su diferencia a los días siguientes."
+          className="w-full mb-3 justify-content-start"
+        />
+      )}
+
       <SummaryTable declaration={declaration} />
 
       {declaration.sales.length === 0 ? (

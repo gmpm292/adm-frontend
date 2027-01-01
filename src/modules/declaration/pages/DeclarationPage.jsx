@@ -8,6 +8,7 @@ import { Card } from "primereact/card";
 import { Column } from "primereact/column";
 import { DataTable } from "primereact/datatable";
 import { InputTextarea } from "primereact/inputtextarea";
+import { InputSwitch } from "primereact/inputswitch";
 import { Message } from "primereact/message";
 import {
   FormField,
@@ -53,6 +54,7 @@ export function DeclarationPage() {
   const [day, setDay] = useState(() => new Date());
   const [included, setIncluded] = useState([]);
   const [excluded, setExcluded] = useState([]);
+  const [participationOverride, setParticipationOverride] = useState(null);
   const [notes, setNotes] = useState("");
   const [saved, setSaved] = useState(false);
   const [openSavedId, setOpenSavedId] = useState(null);
@@ -61,6 +63,7 @@ export function DeclarationPage() {
   const input = {
     ...choice.officeArg,
     date,
+    participatesInCompensation: participationOverride ?? undefined,
     includedSaleIds: included,
     excludedSaleIds: excluded,
   };
@@ -80,6 +83,7 @@ export function DeclarationPage() {
   useEffect(() => {
     setIncluded([]);
     setExcluded([]);
+    setParticipationOverride(null);
     setNotes("");
     setSaved(false);
   }, [choice.officeId, date]);
@@ -100,7 +104,8 @@ export function DeclarationPage() {
   const isLocked = !!declaration?.locked;
   // Lo bloqueado ni se ajusta ni se guarda.
   const editable = !isSaved && !isLocked;
-  const adjusted = included.length + excluded.length > 0;
+  const adjusted =
+    included.length + excluded.length > 0 || participationOverride === false;
 
   const handleSave = async () => {
     try {
@@ -217,9 +222,11 @@ export function DeclarationPage() {
                 icon="pi pi-flag"
                 value={cup(declaration.target)}
                 hint={
-                  declaration.carry
-                    ? `${cup(declaration.dayTarget)} ${declaration.carry > 0 ? "menos" : "más"} ${cup(Math.abs(declaration.carry))} de días anteriores`
-                    : undefined
+                  declaration.participatesInCompensation === false
+                    ? "Sin compensación entre días"
+                    : declaration.carry
+                      ? `${cup(declaration.dayTarget)} ${declaration.carry > 0 ? "menos" : "más"} ${cup(Math.abs(declaration.carry))} de días anteriores`
+                      : undefined
                 }
               />
             </div>
@@ -274,12 +281,35 @@ export function DeclarationPage() {
               />
             )}
 
+            {editable && (
+              <div className="mb-3">
+                <FormField
+                  label="Compensación entre días"
+                  htmlFor="declaration-compensation"
+                  hint="Si se desactiva, este día no recibe saldo de días anteriores ni transfiere su diferencia a los días siguientes. La declaración y la reposición se conservan."
+                >
+                  <div className="flex align-items-center gap-2">
+                    <InputSwitch
+                      inputId="declaration-compensation"
+                      checked={declaration.participatesInCompensation !== false}
+                      onChange={(e) => setParticipationOverride(e.value)}
+                    />
+                    <span>
+                      {declaration.participatesInCompensation === false
+                        ? "No participa"
+                        : "Participa"}
+                    </span>
+                  </div>
+                </FormField>
+              </div>
+            )}
+
             {adjusted && editable && (
               <div className="flex flex-wrap align-items-center gap-2 mb-3">
                 <Message
                   severity="info"
                   className="flex-1"
-                  text={`Ajustada a mano: ${included.length} ${included.length === 1 ? "venta añadida" : "ventas añadidas"} y ${excluded.length} sin usar para llegar al objetivo.`}
+                  text={`Ajustada a mano: ${included.length} ${included.length === 1 ? "venta añadida" : "ventas añadidas"} y ${excluded.length} sin usar para llegar al objetivo.${participationOverride === false ? " No participa en la compensación." : ""}`}
                 />
                 <Button
                   label="Quitar los ajustes"
@@ -288,6 +318,7 @@ export function DeclarationPage() {
                   onClick={() => {
                     setIncluded([]);
                     setExcluded([]);
+                    setParticipationOverride(null);
                   }}
                 />
               </div>

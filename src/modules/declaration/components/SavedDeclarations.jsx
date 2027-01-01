@@ -200,6 +200,16 @@ export function SavedDeclarations({
             body={(row) => cup(row.declaredAmount)}
           />
           <Column
+            header="Compensación"
+            body={(row) =>
+              row.participatesInCompensation === false ? (
+                <Tag severity="info" value="Excluida" />
+              ) : (
+                "Participa"
+              )
+            }
+          />
+          <Column
             header="Guardada"
             body={(row) => (
               <span className="flex align-items-center gap-2">
